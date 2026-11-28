@@ -431,7 +431,7 @@ main.swipe-go{transition:transform .26s cubic-bezier(.2,.8,.3,1),opacity .26s}
 <script>
 {
 const UPDATED="27 Nov 2026";
-const CODES={out1:"WHHYOH",out2:"IRMUFX",hotel:"GAUYSP",hv:"356300833019",d3:"YQCJ51515151",mk1:"FYMB96232323",u2:"6aa57f515467",u1:"6b085626db6d"};
+const CODES={out1:"WHHYOH",out2:"IRMUFX",hotel:"GAUYSP",hv:"356300833019",d3:"YQCJ51515151",mk1:"FYMB96232323",u2:"6aa57f515467",u1:"6b085626db6d",myth:"639313907301241472",bdrg:"639313906495774464",atl:"639313909093524096"};
 const PH={K:"img/katie.jpg",A:"img/albert.jpg",Ja:"img/nonna.jpg",Js:"img/jason.jpg",M:"img/mutaz.jpg",L:"img/london.jpg",B:"img/bowie.jpg"};
 const PEOPLE={K:["Katie","#ff4f9a"],A:["Albert","#3d5afe"],Ja:["Nonna","#8b3ffc"],Js:["Jason","#10a99b"],M:["Mutaz","#1f9bea"],L:["London","#ff7a1a","8"],B:["Bowie","#e0a400","5"]};
 const ART={"Peter Pan's Flight":"⛵","Dumbo":"🐘","The Barnstormer":"✈️","Seven Dwarfs Mine Train":"⛏️","Winnie the Pooh":"🍯","Haunted Mansion":"👻","Pirates of the Caribbean":"🏴‍☠️",
@@ -458,9 +458,9 @@ const PLACES=[
  ["mk","Magic Kingdom",28.4177,-81.5812,"#ff4f9a","1","Sat 19 Dec"],
  ["epcot","Epcot",28.3747,-81.5494,"#1f9bea","2","Fri 18 Dec · dinner + Luminous"],
  ["hs","Hollywood Studios",28.3575,-81.5583,"#8b3ffc","3","Mon 21 Dec"],
- ["usf","Universal Studios Florida",28.4752,-81.4665,"#ff7a1a","4","Universal days"],
- ["ioa","Islands of Adventure",28.4711,-81.4716,"#ff7a1a","5","Universal days · Hogwarts Castle show"],
- ["epic","Epic Universe",28.4422,-81.4490,"#10a99b","6","Universal Epic Universe day"],
+ ["usf","Universal Studios Florida",28.4752,-81.4665,"#ff7a1a","4","Sun 20 Dec · Holiday Parade 5:30"],
+ ["ioa","Islands of Adventure",28.4711,-81.4716,"#ff7a1a","5","Sun 20 Dec · Mythos lunch 12:00 · Hogwarts Castle show"],
+ ["epic","Epic Universe",28.4422,-81.4490,"#10a99b","6","Tue 22 Dec · Blue Dragon 12:30 · Atlantic 6:30"],
  ["mco","Orlando Airport (MCO)",28.4312,-81.3081,"#3d5afe","✈","Arrive 18 · leave 23 Dec"]];
 // venue photos from Wikimedia Commons (free licences)
 const VIMG={mk:"Cinderella_Castle.jpg",epcot:"Spaceship_Earth_at_night.jpg",hs:"Disney's_Hollywood_Studios_Archway.jpg",ioa:"Universal-Islands-of-Adventure-Lighthouse-9068.jpg",uni:"Universal-Islands-of-Adventure-Lighthouse-9068.jpg",epic:"Chronos_Tower_Front_Epic_Universe.jpg",mco:"Delta_airplanes_at_Orlando_International_Airport.jpg",dca:"Reagan_Terminal_B-C.JPG"};
@@ -504,6 +504,7 @@ const DAYS=[
   ["20:00","8:00 PM","Happily Ever After fireworks","Exit is crowded: wait 15 min or browse Main Street shops.","show",["Fireworks"]],
   ["21:00","~9:00 PM","Back to the Waldorf","","move"]]},
  {id:"20",dow:"Sun",title:"Universal · day 1",kind:"Universal",lead:"Jason",col:"#ff7a1a",tbd:true,ev:[
+  ["12:00","12:00 PM","Lunch · Mythos (Islands of Adventure)","Table for 7 under Jason Vickers · booking #639313907301241472 · 407-224-4534. Tell them Albert eats vegan.","food",["Reserved"]],
   ["17:30","5:30 PM","Universal Holiday Parade featuring Macy's","Universal Studios streets — get there 30–60 min early.","show"],
   ["17:45","Dusk","The Magic of Christmas at Hogwarts Castle","Repeats until park close · Hogsmeade, Islands of Adventure.","show"]]},
  {id:"21",dow:"Mon",title:"Hollywood Studios",kind:"Park day",lead:"Katie",col:"#8b3ffc",
@@ -522,7 +523,9 @@ const DAYS=[
   ["17:45","5:45 PM","Walk to Hollywood Hills Amphitheater","Follow the voucher's arrival time.","move"],
   ["18:30","6:30 PM","Fantasmic!","Fire, loud bangs, a dragon — ear defenders for Bowie.","show",["Reserved"]],
   ["19:00","7:00 PM","Back to the Waldorf","Waldorf shuttle from Hollywood Studios — reserve in advance. Easy dinner at the hotel.","move"]]},
- {id:"22",dow:"Tue",title:"Universal · day 2",kind:"Universal",lead:"Jason",col:"#ff7a1a",tbd:true,ev:[]},
+ {id:"22",dow:"Tue",title:"Epic Universe",kind:"Universal",lead:"Jason",col:"#10a99b",tbd:true,ev:[
+  ["12:30","12:30 PM","Lunch · The Blue Dragon (Epic Universe)","Table for 6 under Jason Vickers · booking #639313906495774464 · 407-224-4233. Tell them Albert eats vegan.","food",["Reserved"]],
+  ["18:30","6:30 PM","Dinner · Atlantic (Epic Universe)","Table for 6 under Jason Vickers · booking #639313909093524096 · 407-224-3663. Tell them Albert eats vegan.","food",["Reserved"]]]},
  {id:"23",dow:"Wed",title:"Fly home",kind:"Travel day",col:"#3d5afe",
   note:"No park today: the 5:14 PM flight leaves too little time to be worth a ticket.",ev:[
   ["08:30","8:30 AM","Slow breakfast at the hotel","","food"],
@@ -553,8 +556,7 @@ const RIDES=[
  ["Tower of Terror","HS",40,"Big drops + view from the top — likely a no for London"],["Rock 'n' Roller Coaster","HS",48,"Adults via Rider Switch"]];
 
 const TODO=[
- ["uni-tix","Add the Universal tickets to the Universal Orlando app","Jason · steps in Info → Tickets. Decide which Universal day is Epic Universe; consider Express passes","Now"],
- ["uni-din","Book Universal dinners for 20 and 22 Dec","Jason","Now"],
+ ["uni-tix","Add the Universal tickets to the Universal Orlando app","Jason · steps in Info → Tickets. Consider Express passes","Now"],
  ["jane","Approve the reworked Magic Kingdom morning","Nonna","Now"],
  ["das","Decide on DAS for Bowie (video-chat registration open; party limit Bowie + 3)","","Now"],
  ["shuttle","Reserve Waldorf shuttles: MK 6:45 AM 19 Dec · HS 7:30 AM 21 Dec · HS pickup ~7:00 PM 21 Dec · Epcot there and back on 18 Dec (back ~9:45 PM)","Ask where the MK shuttle drops","Before the trip"],
@@ -704,7 +706,7 @@ function oneDay(d,anim){
   let h=`<div class="dh${anim?" rise":""}" id="day-${d.id}" style="--dc:${d.col}"><small>${d.dow} ${d.id} Dec · ${d.kind}</small><h2>${d.title}</h2><div class="meta">${ROUTES[d.id]?`<button class="playbtn" data-play="${d.id}">▶ Play day</button>`:""}<span class="pill np">Orlando time</span></div></div>`;
   if(d.note) h+=`<div class="note">${d.note}</div>`;
   if(isToday&&d.ev[nowI+1]){const nx=d.ev[nowI+1];h+=`<div class="nextup"><div><small>Next up</small><b>${nx[2]}</b></div><b class="f">${nx[1]}</b></div>`}
-  if(d.tbd) h+=`<div class="empty"><h3>Jason is planning this one</h3><div class="sub">Universal Park-to-Park + Epic Universe tickets are booked. Rides and dinner coming soon.</div><div class="rl" style="max-width:340px;margin:12px auto 0">${rideLinks("usf").slice(16,-6)}</div><div class="sub" style="margin-top:6px">↑ to Universal · ↓ back to the hotel</div><div class="rl" style="max-width:340px;margin:6px auto 0">${rideLinks("hotel").slice(16,-6)}</div></div>`;
+  if(d.tbd) h+=`<div class="empty"><h3>Jason is planning this one</h3><div class="sub">Universal Park-to-Park + Epic Universe tickets and meals are booked. Rides coming soon.</div><div class="rl" style="max-width:340px;margin:12px auto 0">${rideLinks(d.id==="22"?"epic":"usf").slice(16,-6)}</div><div class="sub" style="margin-top:6px">↑ to ${d.id==="22"?"Epic Universe":"Universal"} · ↓ back to the hotel</div><div class="rl" style="max-width:340px;margin:6px auto 0">${rideLinks("hotel").slice(16,-6)}</div></div>`;
   h+=d.ev.map((e,i)=>{const cls=isToday?(i===nowI?" now":i<nowI?" past":""):"";const tg=(e[5]||[]).map(tag).join("")+(i===nowI&&isToday?`<span class="tag live">Now</span>`:"");
     return `<div class="ev${anim?" rise":""}${cls}" id="ev-${d.id}-${i}" style="--c:${COL[e[4]]};--d:${Math.min(i,10)*40}ms"><div class="time">${e[1].replace(/ (AM|PM)/,"<small>$1</small>")}</div><div><div class="title">${e[2]}</div>${e[3]?`<div class="sub">${e[3]}</div>`:""}${tg?`<div class="tags">${tg}</div>`:""}${RIDEEV[d.id+"-"+i]?rideLinks(RIDEEV[d.id+"-"+i]):""}</div></div>`}).join("");
   return h;
@@ -771,7 +773,7 @@ function infoView(){
   <h2 class="sec" id="s-tickets">Tickets</h2>
   <div class="card"><h3>Disney · 3-Day Park Hopper</h3>${r("Who","4 adults (10+) + 2 kids")}${r("Valid","Any 3 days, 18–22 Dec")}${r("Our plan","Epcot 18 · Hollywood Studios 21 · one day spare")}${r("Confirmation",code("d3"))}</div>
   <div class="card"><h3>Disney · 1-Day Magic Kingdom</h3>${r("Who","4 adults (10+) + 2 kids")}${r("Valid","Sat 19 Dec only")}${r("Confirmation",code("mk1"))}</div>
-  <div class="card"><h3>Universal · 1-Day Park-to-Park + 1-Day Epic Universe</h3>${r("Who","4 adults (10+) + 2 kids (3–9)")}${r("Valid","19–22 Dec")}${r("Our plan","Sun 20 + Tue 22 — which day is Epic Universe is still to decide")}${r("Confirmation",code("u2"))}</div>
+  <div class="card"><h3>Universal · 1-Day Park-to-Park + 1-Day Epic Universe</h3>${r("Who","4 adults (10+) + 2 kids (3–9)")}${r("Valid","19–22 Dec")}${r("Our plan","Universal Studios + Islands of Adventure Sun 20 · Epic Universe Tue 22")}${r("Confirmation",code("u2"))}</div>
   <div class="card"><h3>Universal · 1-Day Park-to-Park</h3>${r("Who","1 adult (10+)")}${r("Valid","Sun 20 Dec only")}${r("Confirmation",code("u1"))}</div>
   <div class="card"><h3>Pick up</h3>Ticket Services Desk, open daily 8:00 AM–5:00 PM. Collect the physical ticket confirmations, complimentary restaurant coupons and the <b>Disney Early Entry cards</b>. Keep the original confirmation emails handy.</div>
   <div class="card"><h3>Universal tickets in the app</h3><ol><li>Download the Universal Orlando Resort app.</li><li>Sign in or create a Universal account.</li><li>Go to Profile → Wallet.</li><li>Choose to scan or add a ticket.</li><li>Scan the barcode/QR on the confirmation, or type the ticket number.</li><li>The ticket appears in your wallet.</li></ol></div>
@@ -781,6 +783,7 @@ function infoView(){
   <a href="https://apps.apple.com/us/app/universal-orlando-resort/id878217080" target="_blank" rel="noopener"><b>Universal Orlando Resort</b><small>Universal tickets in the wallet, maps, show times, food orders</small><span>Get on iPhone ›</span></a></div>
   <h2 class="sec" id="s-food">Restaurants</h2>
   <div class="card">${r("Spice Road Table (Epcot, Morocco)","Fri 18 · 6:50 PM · Luminous view")}${r("Cinderella's Royal Table","Sat 19 · 8:05 AM · cancellable")}${r("Hollywood & Vine + Fantasmic!","Mon 21 · 12:35 PM · 6 guests")}${r("Confirmation",code("hv"))}</div>
+  <div class="card"><h3>Universal · booked under Jason Vickers</h3>${r("Mythos (Islands of Adventure)","Sun 20 · 12:00 PM · 7 guests")}${r("Booking",code("myth"))}${r("The Blue Dragon (Epic Universe)","Tue 22 · 12:30 PM · 6 guests")}${r("Booking",code("bdrg"))}${r("Atlantic (Epic Universe)","Tue 22 · 6:30 PM · 6 guests")}${r("Booking",code("atl"))}</div>
   <h2 class="sec" id="s-around">Getting around</h2>
   <div class="card">${r("Disney parks","Waldorf shuttle (reserve)")}${r("Universal","Uber or Lyft both ways")}${r("Airport","Van or two cars for 7")}</div>
   ${["hotel","usf","epic","mco"].map(k=>`<div class="card"><h3>To ${DEST[k][0]}</h3>${rideLinks(k)}</div>`).join("")}
@@ -937,14 +940,14 @@ $("#scene").addEventListener("dblclick",e=>e.preventDefault());
 // ---------- trip player: whole trip or one day, with a car (or plane) moving between places ----------
 const SPOTS={dca:["Reagan Airport (DCA)",38.8512,-77.0402,"🛫","Washington, DC"],mco:["Orlando Airport (MCO)",28.4312,-81.3081,"🛬","1 Jeff Fuqua Blvd, Orlando"],
  hotel:["Waldorf Astoria Orlando",28.3586,-81.5128,"🏨","14200 Bonnet Creek Resort Ln"],epcot:["Epcot",28.3747,-81.5494,"🌍","Bay Lake, FL"],mk:["Magic Kingdom",28.4177,-81.5812,"🏰","Bay Lake, FL"],
- hs:["Hollywood Studios",28.3575,-81.5583,"🎬","Bay Lake, FL"],uni:["Universal Orlando",28.4743,-81.4678,"🎢","6000 Universal Blvd, Orlando"]};
+ hs:["Hollywood Studios",28.3575,-81.5583,"🎬","Bay Lake, FL"],uni:["Universal Orlando",28.4743,-81.4678,"🎢","6000 Universal Blvd, Orlando"],epic:["Epic Universe",28.4422,-81.4490,"🌌","Epic Blvd, Orlando"]};
 // [place, time, what happens there]; flights carry [flight, duration]
 const ROUTES={
  "18":[["dca","7:59 AM","AA 1983 to Orlando",["AA 1983","2 h 38 min"]],["mco","10:37 AM","Land, bags, van or two cars"],["hotel","~11:45 AM","Lunch, tickets, pool, nap"],["epcot","~5:00 PM","Holiday festival · Spice Road Table 6:50 · Luminous 9:15"],["hotel","~9:45 PM","Straight to bed"]],
  "19":[["hotel","6:45 AM","Shuttle to Magic Kingdom"],["mk","7:35 AM","Castle breakfast 8:05 · fireworks 8:00 PM"],["hotel","~9:00 PM","Back to the Waldorf"]],
- "20":[["hotel","Morning","Uber to Universal"],["uni","All day","Universal day 1 · Holiday Parade 5:30"],["hotel","Evening","Uber back"]],
+ "20":[["hotel","Morning","Uber to Universal"],["uni","All day","Mythos lunch 12:00 · Holiday Parade 5:30"],["hotel","Evening","Uber back"]],
  "21":[["hotel","7:30 AM","Shuttle to Hollywood Studios"],["hs","~8:30 AM","Lunch 12:35 · Fantasmic! 6:30"],["hotel","~7:15 PM","Dinner at the hotel"]],
- "22":[["hotel","Morning","Uber to Universal"],["uni","All day","Universal day 2"],["hotel","Evening","Uber back"]],
+ "22":[["hotel","Morning","Uber to Epic Universe"],["epic","All day","Blue Dragon 12:30 · Atlantic 6:30"],["hotel","Evening","Uber back"]],
  "23":[["hotel","~11:00 AM","Check out, pool, lunch"],["mco","~2:45 PM","Bag drop and security",["AA 1165","2 h 16 min"]],["dca","7:30 PM","Home!"]]};
 const hav=(a,b)=>{const R=6371,t=Math.PI/180,dl=(b[1]-a[1])*t,dp=(b[0]-a[0])*t,x=Math.sin(dp/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dl/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const ll=k=>[SPOTS[k][1],SPOTS[k][2]];
