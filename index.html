@@ -189,7 +189,19 @@ h2.sec{font-size:22px;margin:24px 0 10px}
 .ride{cursor:pointer}
 .ride .h{flex:none;font-family:var(--fd);font-weight:700;font-size:18px;color:var(--c-split);white-space:nowrap;text-align:right;min-width:40px}
 .time.tx{white-space:normal;font-size:14px;line-height:1.15;padding-top:2px}
-.yt{display:block;width:fit-content;margin-top:5px;font-size:12.5px;font-weight:800;color:#fff;background:#e8336f;border-radius:999px;padding:3px 11px;text-decoration:none}
+.ride{padding:0 12px 0 0;overflow:hidden;align-items:stretch;min-height:96px}
+.rimg{flex:0 0 96px;width:96px;align-self:stretch;object-fit:cover;background:var(--soft);display:block;cursor:zoom-in}
+.remo{display:grid;place-items:center;font-size:44px;background:linear-gradient(135deg,var(--a1),var(--a2))}
+.ride .n{align-self:center;padding:10px 0}
+.rt{flex:none;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:8px;padding:10px 0}
+.rtop{display:flex;gap:10px;align-items:flex-start}
+.yt{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:800;color:#fff;background:#e8336f;border-radius:999px;padding:8px 16px;text-decoration:none;box-shadow:0 3px 8px rgba(232,51,111,.3);white-space:nowrap}
+#lb{position:fixed;inset:0;z-index:120;background:rgba(5,8,30,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(16px + var(--sat)) 12px calc(16px + env(safe-area-inset-bottom));cursor:zoom-out;animation:lbin .25s ease}
+#lb img{width:100%;height:auto}
+#lb img,#lb .big{max-width:100%;max-height:calc(100% - 50px);object-fit:contain;border-radius:14px;animation:lbpop .3s cubic-bezier(.3,1.3,.5,1)}
+#lb .big{font-size:40vmin;line-height:1}
+#lb b{color:#fff;font-family:var(--fd);font-size:22px;text-align:center}
+@keyframes lbin{from{opacity:0}}@keyframes lbpop{from{transform:scale(.6);opacity:0}}
 .ride .n{flex:1}.ride .n b{display:block;font-size:15.5px}.ride .n small{color:var(--muted);font-size:13.5px}
 .ok{flex:0 0 auto;display:flex;flex-direction:column;gap:2px;align-items:flex-end;font-family:var(--fd);font-weight:700;font-size:15px}
 .ok span{color:var(--a)}
@@ -742,7 +754,7 @@ function ridesView(){
   return `<div class="note">Set each kid's height — measure both at the park entrance. Bowie is about 38–39", London 44–47".</div>
   <div class="kids">${k("L")}${k("B")}</div>
   <div class="chips">${f.map(x=>`<button class="chip${rideF===x[0]?" on":""}" data-f="${x[0]}">${x[1]}</button>`).join("")}</div>`+
-  list.map((r,i)=>`<div class="ride" data-ride="${i}">${RIMG&&RIMG[r[0]]?`<img class="pimg" src="${RIMG[r[0]]}" alt="" loading="lazy" onerror="this.remove()">`:artTile(r[0],i)}<div class="n"><b>${r[0]}</b><small>${r[1]==="MK"?"Magic Kingdom":"Hollywood Studios"}${r[3]?" · "+r[3]:""}</small><a class="yt" href="${ytLink(r)}" target="_blank" rel="noopener">▶ Watch the ride</a></div><div class="h">${r[2]?r[2]+'"':"Any"}</div><div class="ok">${["L","B"].filter(id=>kids[id]>=r[2]).map(id=>`<span style="--a:${PEOPLE[id][1]}">${PEOPLE[id][0]}</span>`).join("")||'<span class="none">—</span>'}</div></div>`).join("")+
+  list.map((r,i)=>{const g=GRAD[i%GRAD.length],im=RIMG&&RIMG[r[0]];return `<div class="ride" data-ride="${i}">${im?`<img class="rimg" src="${im}" data-n="${esc(r[0])}" alt="${esc(r[0])}" loading="lazy">`:`<div class="rimg remo" data-n="${esc(r[0])}" style="--a1:${g[0]};--a2:${g[1]}">${ART[r[0]]||"🎢"}</div>`}<div class="n"><b>${r[0]}</b><small>${r[1]==="MK"?"Magic Kingdom":"Hollywood Studios"}${r[3]?" · "+r[3]:""}</small></div><div class="rt"><div class="rtop"><div class="h">${r[2]?r[2]+'"':"Any"}</div><div class="ok">${["L","B"].filter(id=>kids[id]>=r[2]).map(id=>`<span style="--a:${PEOPLE[id][1]}">${PEOPLE[id][0]}</span>`).join("")||'<span class="none">—</span>'}</div></div><a class="yt" href="${ytLink(r)}" target="_blank" rel="noopener">▶ Watch</a></div></div>`}).join("")+
   `<p class="foot">Universal rides will be added once Jason's plan is in.</p>`;
 }
 function todoView(){
@@ -1442,6 +1454,9 @@ main.addEventListener("click",e=>{
   const face=e.target.closest(".fm,.kid .ph"); if(face){buzz(12);const lbl=funny(face.dataset.p);if(lbl)popLabel(face,[...lbl.split(" ")[0]].join(""));if(face.matches(".kid .ph")){const ks=Object.keys(MOVES).filter(k=>k!==lastMove);lastMove=ks[Math.random()*ks.length|0];playMove(face.querySelector(".av img")||face.querySelector(".av"),lastMove)}
     else playMove(face,SOUNDMOVE[lbl?lbl.split(" ")[0]:""]||"waddle")}
   const shw=e.target.closest(".show[data-fx]"); if(shw&&!calm){showFx(shw.dataset.fx);shw.animate([{transform:"scale(1)"},{transform:"scale(1.03)"},{transform:"scale(1)"}],{duration:400})}
+  const ri=e.target.closest(".rimg"); if(ri){buzz(8);const lb=document.createElement("div");lb.id="lb";const big=ri.tagName==="IMG"?ri.src.replace(/\/\d+px-/,"/1000px-"):"";
+    lb.innerHTML=(big?`<img src="${big}" alt="">`:`<div class="big">${ri.textContent}</div>`)+`<b>${ri.dataset.n}</b>`;const bi=lb.querySelector("img");if(bi)bi.onerror=()=>{bi.onerror=null;bi.src=ri.src};
+    lb.addEventListener("click",()=>{lb.style.transition="opacity .2s";lb.style.opacity=0;setTimeout(()=>lb.remove(),200)});document.body.appendChild(lb);return}
   const rd=e.target.closest(".ride"); if(rd&&!e.target.closest("a")){buzz(12);yeehaw();rd.animate([{transform:"rotate(0)"},{transform:"rotate(-2deg)"},{transform:"rotate(2deg)"},{transform:"rotate(0)"}],{duration:350})}
   const f=e.target.closest("[data-f]"); if(f){buzz();rideF=f.dataset.f;store.set("rideF",rideF);render()}
   const p=e.target.closest(".place"); if(p&&!e.target.closest("a")&&LM){buzz();const x=PLACES[+p.dataset.p];LM.setView([x[2],x[3]],14);mk[+p.dataset.p].openPopup();$("#map").scrollIntoView({block:"center",behavior:"smooth"})}
