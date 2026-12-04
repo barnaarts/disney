@@ -188,6 +188,8 @@ h2.sec{font-size:22px;margin:24px 0 10px}
 .art{flex:0 0 50px;height:50px;border-radius:14px;display:grid;place-items:center;font-size:28px;background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
 .ride{cursor:pointer}
 .ride .h{flex:none;font-family:var(--fd);font-weight:700;font-size:18px;color:var(--c-split);white-space:nowrap;text-align:right;min-width:40px}
+.time.tx{white-space:normal;font-size:14px;line-height:1.15;padding-top:2px}
+.yt{display:block;width:fit-content;margin-top:5px;font-size:12.5px;font-weight:800;color:#fff;background:#e8336f;border-radius:999px;padding:3px 11px;text-decoration:none}
 .ride .n{flex:1}.ride .n b{display:block;font-size:15.5px}.ride .n small{color:var(--muted);font-size:13.5px}
 .ok{flex:0 0 auto;display:flex;flex-direction:column;gap:2px;align-items:flex-end;font-family:var(--fd);font-weight:700;font-size:15px}
 .ok span{color:var(--a)}
@@ -709,7 +711,7 @@ function oneDay(d,anim){
   if(isToday&&d.ev[nowI+1]){const nx=d.ev[nowI+1];h+=`<div class="nextup"><div><small>Next up</small><b>${nx[2]}</b></div><b class="f">${nx[1]}</b></div>`}
   if(d.tbd) h+=`<div class="empty"><h3>Jason is planning this one</h3><div class="sub">Universal Park-to-Park + Epic Universe tickets and meals are booked. Rides coming soon.</div><div class="rl" style="max-width:340px;margin:12px auto 0">${rideLinks(d.id==="22"?"epic":"usf").slice(16,-6)}</div><div class="sub" style="margin-top:6px">↑ to ${d.id==="22"?"Epic Universe":"Universal"} · ↓ back to the hotel</div><div class="rl" style="max-width:340px;margin:6px auto 0">${rideLinks("hotel").slice(16,-6)}</div></div>`;
   h+=d.ev.map((e,i)=>{const cls=isToday?(i===nowI?" now":i<nowI?" past":""):"";const tg=(e[5]||[]).map(tag).join("")+(i===nowI&&isToday?`<span class="tag live">Now</span>`:"");
-    return `<div class="ev${anim?" rise":""}${cls}" id="ev-${d.id}-${i}" style="--c:${COL[e[4]]};--d:${Math.min(i,10)*40}ms"><div class="time">${e[1].replace(/ (AM|PM)/,"<small>$1</small>")}</div><div><div class="title">${e[2]}</div>${e[3]?`<div class="sub">${e[3]}</div>`:""}${tg?`<div class="tags">${tg}</div>`:""}${RIDEEV[d.id+"-"+i]?rideLinks(RIDEEV[d.id+"-"+i]):""}</div></div>`}).join("");
+    return `<div class="ev${anim?" rise":""}${cls}" id="ev-${d.id}-${i}" style="--c:${COL[e[4]]};--d:${Math.min(i,10)*40}ms"><div class="time${/\d/.test(e[1])?"":" tx"}">${e[1].replace(/ (AM|PM)/,"<small>$1</small>")}</div><div><div class="title">${e[2]}</div>${e[3]?`<div class="sub">${e[3]}</div>`:""}${tg?`<div class="tags">${tg}</div>`:""}${RIDEEV[d.id+"-"+i]?rideLinks(RIDEEV[d.id+"-"+i]):""}</div></div>`}).join("");
   return h;
 }
 function dayView(){
@@ -721,6 +723,18 @@ function showsView(){
   return `<div class="note"><b>Saturday 19 is our only Magic Kingdom fireworks night.</b> MK closes early on 20 and 22 Dec for the Christmas party, with no fireworks. Check the apps the week before.</div>`+
    SHOWS.map((s,i)=>{const d=DAYS.find(x=>x.id===s[0]);return (i&&SHOWS[i-1][0]!==s[0]?'<div class="dsep"></div>':'')+`<div class="show rise" data-fx="${s[4]}" style="--d:${i*50}ms"><div class="d">${d.dow} ${s[0]} Dec</div><div class="t">${s[1]}</div><b>${s[2]}</b><span>${s[3]}</span><div class="em">${ART[s[2]]||"✨"}</div></div>`}).join("");
 }
+const WIKI={"Peter Pan's Flight":"Peter Pan's Flight","Dumbo":"Dumbo the Flying Elephant","The Barnstormer":"The Barnstormer","Seven Dwarfs Mine Train":"Seven Dwarfs Mine Train",
+ "Winnie the Pooh":"The Many Adventures of Winnie the Pooh","Haunted Mansion":"Haunted Mansion","Pirates of the Caribbean":"Pirates of the Caribbean (attraction)","Big Thunder Mountain":"Big Thunder Mountain Railroad",
+ "Tiana's Bayou Adventure":"Tiana's Bayou Adventure","Space Mountain":"Space Mountain (Magic Kingdom)","Buzz Lightyear":"Buzz Lightyear's Space Ranger Spin","PeopleMover":"Tomorrowland Transit Authority PeopleMover",
+ "Toy Story Mania!":"Toy Story Mania!","Runaway Railway":"Mickey & Minnie's Runaway Railway","Alien Swirling Saucers":"Alien Swirling Saucers","Slinky Dog Dash":"Slinky Dog Dash",
+ "Smugglers Run":"Millennium Falcon: Smugglers Run","Rise of the Resistance":"Star Wars: Rise of the Resistance","Star Tours":"Star Tours – The Adventures Continue","Tower of Terror":"The Twilight Zone Tower of Terror","Rock 'n' Roller Coaster":"Rock 'n' Roller Coaster Starring Aerosmith"};
+// ride photos: one Wikipedia request, kept on the phone afterwards
+let RIMG=store.get("rideImg1",null),rimgBusy=false;
+function loadRideImgs(){if(RIMG||rimgBusy)return;rimgBusy=true;const ts=[...new Set(Object.values(WIKI))];
+  fetch("https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&pithumbsize=240&titles="+encodeURIComponent(ts.join("|")))
+  .then(r=>r.json()).then(j=>{const q=j.query||{},mv={};(q.normalized||[]).concat(q.redirects||[]).forEach(x=>mv[x.from]=x.to);const by={};Object.values(q.pages||{}).forEach(pg=>{if(pg.thumbnail)by[pg.title]=pg.thumbnail.source});
+    const out={};Object.keys(WIKI).forEach(n=>{let t=WIKI[n];for(let i=0;i<3&&mv[t];i++)t=mv[t];if(by[t])out[n]=by[t]});RIMG=out;store.set("rideImg1",out);if(view==="rides")render()}).catch(()=>{}).finally(()=>{rimgBusy=false})}
+const ytLink=r=>"https://www.youtube.com/results?search_query="+encodeURIComponent(r[0]+" "+(r[1]==="MK"?"Magic Kingdom":"Hollywood Studios")+" ride POV");
 function ridesView(){
   const k=id=>`<div class="kid" style="--a:${PEOPLE[id][1]}"><div class="ph" data-p="${id}">${av(id)}<div class="ph-nm"><b>${PEOPLE[id][0]}</b></div></div><div class="step"><button class="btn" data-k="${id}" data-s="-1" aria-label="Shorter">−</button><output>${kids[id]}"</output><button class="btn" data-k="${id}" data-s="1" aria-label="Taller">+</button></div></div>`;
   const f=[["all","All"],["MK","Magic Kingdom"],["HS","Hollywood Studios"]];
@@ -728,7 +742,7 @@ function ridesView(){
   return `<div class="note">Set each kid's height — measure both at the park entrance. Bowie is about 38–39", London 44–47".</div>
   <div class="kids">${k("L")}${k("B")}</div>
   <div class="chips">${f.map(x=>`<button class="chip${rideF===x[0]?" on":""}" data-f="${x[0]}">${x[1]}</button>`).join("")}</div>`+
-  list.map((r,i)=>`<div class="ride" data-ride="${i}"><div class="n"><b>${r[0]}</b><small>${r[1]==="MK"?"Magic Kingdom":"Hollywood Studios"}${r[3]?" · "+r[3]:""}</small></div><div class="h">${r[2]?r[2]+'"':"Any"}</div><div class="ok">${["L","B"].filter(id=>kids[id]>=r[2]).map(id=>`<span style="--a:${PEOPLE[id][1]}">${PEOPLE[id][0]}</span>`).join("")||'<span class="none">—</span>'}</div></div>`).join("")+
+  list.map((r,i)=>`<div class="ride" data-ride="${i}">${RIMG&&RIMG[r[0]]?`<img class="pimg" src="${RIMG[r[0]]}" alt="" loading="lazy" onerror="this.remove()">`:artTile(r[0],i)}<div class="n"><b>${r[0]}</b><small>${r[1]==="MK"?"Magic Kingdom":"Hollywood Studios"}${r[3]?" · "+r[3]:""}</small><a class="yt" href="${ytLink(r)}" target="_blank" rel="noopener">▶ Watch the ride</a></div><div class="h">${r[2]?r[2]+'"':"Any"}</div><div class="ok">${["L","B"].filter(id=>kids[id]>=r[2]).map(id=>`<span style="--a:${PEOPLE[id][1]}">${PEOPLE[id][0]}</span>`).join("")||'<span class="none">—</span>'}</div></div>`).join("")+
   `<p class="foot">Universal rides will be added once Jason's plan is in.</p>`;
 }
 function todoView(){
@@ -809,6 +823,7 @@ function render(){
   if(LM){try{LM.remove()}catch(e){}LM=null}
   main.innerHTML=({days:dayView,shows:showsView,rides:ridesView,map:mapView,todo:todoView,info:infoView})[view]();
   if(view==="map") drawMap();
+  if(view==="rides") loadRideImgs();
 }
 
 // fireworks (countdown)
@@ -1427,7 +1442,7 @@ main.addEventListener("click",e=>{
   const face=e.target.closest(".fm,.kid .ph"); if(face){buzz(12);const lbl=funny(face.dataset.p);if(lbl)popLabel(face,[...lbl.split(" ")[0]].join(""));if(face.matches(".kid .ph")){const ks=Object.keys(MOVES).filter(k=>k!==lastMove);lastMove=ks[Math.random()*ks.length|0];playMove(face.querySelector(".av img")||face.querySelector(".av"),lastMove)}
     else playMove(face,SOUNDMOVE[lbl?lbl.split(" ")[0]:""]||"waddle")}
   const shw=e.target.closest(".show[data-fx]"); if(shw&&!calm){showFx(shw.dataset.fx);shw.animate([{transform:"scale(1)"},{transform:"scale(1.03)"},{transform:"scale(1)"}],{duration:400})}
-  const rd=e.target.closest(".ride"); if(rd){buzz(12);yeehaw();rd.animate([{transform:"rotate(0)"},{transform:"rotate(-2deg)"},{transform:"rotate(2deg)"},{transform:"rotate(0)"}],{duration:350})}
+  const rd=e.target.closest(".ride"); if(rd&&!e.target.closest("a")){buzz(12);yeehaw();rd.animate([{transform:"rotate(0)"},{transform:"rotate(-2deg)"},{transform:"rotate(2deg)"},{transform:"rotate(0)"}],{duration:350})}
   const f=e.target.closest("[data-f]"); if(f){buzz();rideF=f.dataset.f;store.set("rideF",rideF);render()}
   const p=e.target.closest(".place"); if(p&&!e.target.closest("a")&&LM){buzz();const x=PLACES[+p.dataset.p];LM.setView([x[2],x[3]],14);mk[+p.dataset.p].openPopup();$("#map").scrollIntoView({block:"center",behavior:"smooth"})}
   const t=e.target.closest("[data-t]"); if(t){buzz();const id=t.dataset.t;done[id]=!done[id];store.set("done",done);render();
