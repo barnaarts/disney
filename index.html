@@ -221,6 +221,14 @@ h2.sec{font-size:22px;margin:24px 0 10px}
 .place{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:10px 14px;margin-bottom:8px;box-shadow:0 2px 0 var(--line);cursor:pointer}
 .place .dot{flex:0 0 30px;height:30px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:800 13px var(--fd)}
 .place .n{flex:1}.place b{display:block}.place small{color:var(--muted);font-size:13.5px}
+.place{padding:0 12px 0 0;overflow:hidden;align-items:stretch;min-height:88px}
+.place>.dot{align-self:center;margin-left:14px}.place .n{align-self:center;padding:10px 0}.place a{align-self:center}
+.pph{position:relative;flex:0 0 104px;align-self:stretch;background:var(--soft)}.pph .rimg{position:absolute;inset:0;width:100%;height:100%}
+.pph .dot{position:absolute;left:6px;top:6px;width:30px;height:30px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.show.hasph{display:flex;padding:0;gap:0;min-height:120px}.show.hasph .rimg{flex:0 0 110px;width:110px}
+.show .sb2{display:contents}.show.hasph .sb2{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0;padding:12px 14px}
+.show.hasph b,.show.hasph span{padding-right:0}.show.hasph .t{font-size:22px}
+.show .yt{grid-column:2;justify-self:start;margin-top:6px;align-self:flex-start}
 .place a{flex:none;font-weight:800;font-size:13px;color:var(--c-travel);text-decoration:none;border:2px solid var(--line);border-radius:999px;padding:6px 11px}
 /* floating glass buttons */
 .fabs{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:6;width:128px;height:50px}
@@ -474,7 +482,7 @@ const PLACES=[
  ["epic","Epic Universe",28.4422,-81.4490,"#10a99b","6","Tue 22 Dec · Blue Dragon 12:30 · Atlantic 6:30"],
  ["mco","Orlando Airport (MCO)",28.4312,-81.3081,"#3d5afe","✈","Arrive 18 · leave 23 Dec"]];
 // venue photos from Wikimedia Commons (free licences)
-const VIMG={mk:"Cinderella_Castle.jpg",epcot:"Spaceship_Earth_at_night.jpg",hs:"Disney's_Hollywood_Studios_Archway.jpg",ioa:"Universal-Islands-of-Adventure-Lighthouse-9068.jpg",uni:"Universal-Islands-of-Adventure-Lighthouse-9068.jpg",epic:"Chronos_Tower_Front_Epic_Universe.jpg",mco:"Delta_airplanes_at_Orlando_International_Airport.jpg",dca:"Reagan_Terminal_B-C.JPG"};
+const VIMG={mk:"Cinderella_Castle.jpg",epcot:"Spaceship_Earth_at_night.jpg",hs:"Disney's_Hollywood_Studios_Archway.jpg",ioa:"Universal-Islands-of-Adventure-Lighthouse-9068.jpg",uni:"Universal-Islands-of-Adventure-Lighthouse-9068.jpg",epic:"Chronos_Tower_Front_Epic_Universe.jpg",usf:"Universal_Studios_Florida_(22532680958).jpg",mco:"Delta_airplanes_at_Orlando_International_Airport.jpg",dca:"Reagan_Terminal_B-C.JPG"};
 const vimg=(k,w)=>VIMG[k]?"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(VIMG[k]).replace(/'/g,"%27")+"?width="+(w||240):"";
 const vtag=(k,cls,w,st)=>VIMG[k]?`<img class="${cls||""}" src="${vimg(k,w)}" alt="" loading="lazy"${st?` style="${st}"`:""} onerror="this.remove()">`:"";
 const DAYS=[
@@ -731,9 +739,17 @@ function dayView(){
   const d=DAYS.find(x=>x.id===day)||DAYS[1];
   return (["17","18"].includes(d.id)?countdown():"")+oneDay(d,true);
 }
+// hand-picked Wikimedia Commons photos (real rides, not logos); everything else falls back to Wikipedia or an emoji
+const CPHOTO={"Dumbo":"HK_Disneyland_小飛象_Dumbo_the_Flying_Elephant_Oct-2013_Kiddie_Plane_Ride.JPG","Space Mountain":"Space_Mountain_in_the_Magic_Kingdom_in_2021.jpg",
+ "Winnie the Pooh":"The_Many_Adventures_of_Winnie_the_Pooh_MK.JPG","Tiana's Bayou Adventure":"Tiana's_Bayou_Adventure_at_Disneyland.jpg","Pirates of the Caribbean":"Pirates_of_the_Caribbean_Magic_Kingdom.JPG",
+ "Haunted Mansion":"Haunted_Mansion_(42591061034).jpg","Runaway Railway":"Runaway_Railway_Disneyland_entrance.jpg","Tower of Terror":"The_Twilight_Zone_Tower_of_Terror,_2024.jpg","Toy Story Mania!":"Toy_Story_Mania_(43134521181).jpg",
+ "Happily Ever After":"Happily_Ever_After_Fireworks.jpg","Luminous: The Symphony of Us":"Reflections_of_Earth_9.jpg","Fantasmic!":"HollywoodStudiosFantasmicShip.jpg",
+ "The Magic of Christmas at Hogwarts Castle":"Universal-Islands-of-Adventure-Harry-Potter-Castle-8892i.jpg"};
+const cimg=(f,w)=>"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(f).replace(/'/g,"%27")+"?width="+w;
+const SHOWPARK={"18":"Epcot","19":"Magic Kingdom","20":"Universal Orlando","21":"Hollywood Studios"};
 function showsView(){
   return `<div class="note"><b>Saturday 19 is our only Magic Kingdom fireworks night.</b> MK closes early on 20 and 22 Dec for the Christmas party, with no fireworks. Check the apps the week before.</div>`+
-   SHOWS.map((s,i)=>{const d=DAYS.find(x=>x.id===s[0]);return (i&&SHOWS[i-1][0]!==s[0]?'<div class="dsep"></div>':'')+`<div class="show rise" data-fx="${s[4]}" style="--d:${i*50}ms"><div class="d">${d.dow} ${s[0]} Dec</div><div class="t">${s[1]}</div><b>${s[2]}</b><span>${s[3]}</span><div class="em">${ART[s[2]]||"✨"}</div></div>`}).join("");
+   SHOWS.map((s,i)=>{const d=DAYS.find(x=>x.id===s[0]);return (i&&SHOWS[i-1][0]!==s[0]?'<div class="dsep"></div>':'')+`<div class="show rise${CPHOTO[s[2]]?" hasph":""}" data-fx="${s[4]}" style="--d:${i*50}ms">${CPHOTO[s[2]]?`<img class="rimg" src="${cimg(CPHOTO[s[2]],400)}" data-big="${cimg(CPHOTO[s[2]],1200)}" data-n="${esc(s[2])}" alt="" loading="lazy" onerror="this.remove()">`:""}<div class="sb2"><div class="d">${d.dow} ${s[0]} Dec</div><div class="t">${s[1]}</div><b>${s[2]}</b><span>${s[3]}</span><a class="yt" href="https://www.youtube.com/results?search_query=${encodeURIComponent(s[2]+" "+(SHOWPARK[s[0]]||"")+" full show")}" target="_blank" rel="noopener">▶ Watch</a></div>${CPHOTO[s[2]]?"":`<div class="em">${ART[s[2]]||"✨"}</div>`}</div>`}).join("");
 }
 const WIKI={"Peter Pan's Flight":"Peter Pan's Flight","Dumbo":"Dumbo the Flying Elephant","The Barnstormer":"The Barnstormer","Seven Dwarfs Mine Train":"Seven Dwarfs Mine Train",
  "Winnie the Pooh":"The Many Adventures of Winnie the Pooh","Haunted Mansion":"Haunted Mansion","Pirates of the Caribbean":"Pirates of the Caribbean (attraction)","Big Thunder Mountain":"Big Thunder Mountain Railroad",
@@ -754,7 +770,7 @@ function ridesView(){
   return `<div class="note">Set each kid's height — measure both at the park entrance. Bowie is about 38–39", London 44–47".</div>
   <div class="kids">${k("L")}${k("B")}</div>
   <div class="chips">${f.map(x=>`<button class="chip${rideF===x[0]?" on":""}" data-f="${x[0]}">${x[1]}</button>`).join("")}</div>`+
-  list.map((r,i)=>{const g=GRAD[i%GRAD.length],im=RIMG&&RIMG[r[0]];return `<div class="ride" data-ride="${i}">${im?`<img class="rimg" src="${im}" data-n="${esc(r[0])}" alt="${esc(r[0])}" loading="lazy">`:`<div class="rimg remo" data-n="${esc(r[0])}" style="--a1:${g[0]};--a2:${g[1]}">${ART[r[0]]||"🎢"}</div>`}<div class="n"><b>${r[0]}</b><small>${r[1]==="MK"?"Magic Kingdom":"Hollywood Studios"}${r[3]?" · "+r[3]:""}</small></div><div class="rt"><div class="rtop"><div class="h">${r[2]?r[2]+'"':"Any"}</div><div class="ok">${["L","B"].filter(id=>kids[id]>=r[2]).map(id=>`<span style="--a:${PEOPLE[id][1]}">${PEOPLE[id][0]}</span>`).join("")||'<span class="none">—</span>'}</div></div><a class="yt" href="${ytLink(r)}" target="_blank" rel="noopener">▶ Watch</a></div></div>`}).join("")+
+  list.map((r,i)=>{const g=GRAD[i%GRAD.length],im=CPHOTO[r[0]]?cimg(CPHOTO[r[0]],400):RIMG&&RIMG[r[0]],big=CPHOTO[r[0]]?cimg(CPHOTO[r[0]],1200):"";return `<div class="ride" data-ride="${i}">${im?`<img class="rimg" src="${im}"${big?` data-big="${big}"`:""} data-n="${esc(r[0])}" alt="${esc(r[0])}" loading="lazy">`:`<div class="rimg remo" data-n="${esc(r[0])}" style="--a1:${g[0]};--a2:${g[1]}">${ART[r[0]]||"🎢"}</div>`}<div class="n"><b>${r[0]}</b><small>${r[1]==="MK"?"Magic Kingdom":"Hollywood Studios"}${r[3]?" · "+r[3]:""}</small></div><div class="rt"><div class="rtop"><div class="h">${r[2]?r[2]+'"':"Any"}</div><div class="ok">${["L","B"].filter(id=>kids[id]>=r[2]).map(id=>`<span style="--a:${PEOPLE[id][1]}">${PEOPLE[id][0]}</span>`).join("")||'<span class="none">—</span>'}</div></div><a class="yt" href="${ytLink(r)}" target="_blank" rel="noopener">▶ Watch</a></div></div>`}).join("")+
   `<p class="foot">Universal rides will be added once Jason's plan is in.</p>`;
 }
 function todoView(){
@@ -767,7 +783,7 @@ function todoView(){
 const gmap=p=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p[1]+", Orlando FL")}`;
 function mapView(){
   return `<button class="playtrip" data-play="trip">▶ Play the whole trip</button><div id="map"><div class="mapmsg">Loading the map…</div></div>`+
-   PLACES.map((p,i)=>`<div class="place" data-p="${i}" style="--c:${p[4]}"><span class="dot">${p[5]}</span>${vtag(p[0],"pimg",160)}<div class="n"><b>${p[1]}</b><small>${p[6]}</small></div><a href="${gmap(p)}" target="_blank" rel="noopener">Directions</a></div>`).join("")+
+   PLACES.map((p,i)=>`<div class="place" data-p="${i}" style="--c:${p[4]}">${VIMG[p[0]]?`<div class="pph"><img class="rimg" src="${vimg(p[0],400)}" data-big="${vimg(p[0],1200)}" data-n="${esc(p[1])}" alt="" loading="lazy" onerror="this.remove()"><span class="dot">${p[5]}</span></div>`:`<span class="dot">${p[5]}</span>`}<div class="n"><b>${p[1]}</b><small>${p[6]}</small></div><a href="${gmap(p)}" target="_blank" rel="noopener">Directions</a></div>`).join("")+
    `<h2 class="sec">Official park maps</h2><div class="card applinks">`+
    [["Magic Kingdom","https://cdn1.parksmedia.wdprapps.disney.com/vision-dam/digital/parks-platform/parks-global-assets/disney-world/guest-services/guide-maps/MK_0626_EN-DIGITAL.pdf#page=2","Disney guide map · June 2026 · big file, map on page 2"],
     ["Epcot","https://cdn1.parksmedia.wdprapps.disney.com/vision-dam/digital/parks-platform/parks-global-assets/disney-world/guest-services/guide-maps/EPCOT-guidemap_0726_ENG-DIGITAL.pdf","Disney guide map · July 2026"],
@@ -1453,8 +1469,8 @@ main.addEventListener("click",e=>{
   const k=e.target.closest("[data-k]"); if(k){buzz();kids[k.dataset.k]=Math.max(30,Math.min(60,kids[k.dataset.k]+ +k.dataset.s));store.set("kids",kids);render()}
   const face=e.target.closest(".fm,.kid .ph"); if(face){buzz(12);const lbl=funny(face.dataset.p);if(lbl)popLabel(face,[...lbl.split(" ")[0]].join(""));if(face.matches(".kid .ph")){const ks=Object.keys(MOVES).filter(k=>k!==lastMove);lastMove=ks[Math.random()*ks.length|0];playMove(face.querySelector(".av img")||face.querySelector(".av"),lastMove)}
     else playMove(face,SOUNDMOVE[lbl?lbl.split(" ")[0]:""]||"waddle")}
-  const shw=e.target.closest(".show[data-fx]"); if(shw&&!calm){showFx(shw.dataset.fx);shw.animate([{transform:"scale(1)"},{transform:"scale(1.03)"},{transform:"scale(1)"}],{duration:400})}
-  const ri=e.target.closest(".rimg"); if(ri){buzz(8);const lb=document.createElement("div");lb.id="lb";const big=ri.tagName==="IMG"?ri.src.replace(/\/\d+px-/,"/1000px-"):"";
+  const shw=e.target.closest(".show[data-fx]"); if(shw&&!calm&&!e.target.closest(".rimg,a")){showFx(shw.dataset.fx);shw.animate([{transform:"scale(1)"},{transform:"scale(1.03)"},{transform:"scale(1)"}],{duration:400})}
+  const ri=e.target.closest(".rimg"); if(ri){buzz(8);const lb=document.createElement("div");lb.id="lb";const big=ri.tagName==="IMG"?(ri.dataset.big||ri.src.replace(/\/\d+px-/,"/1000px-")):"";
     lb.innerHTML=(big?`<img src="${big}" alt="">`:`<div class="big">${ri.textContent}</div>`)+`<b>${ri.dataset.n}</b>`;const bi=lb.querySelector("img");if(bi)bi.onerror=()=>{bi.onerror=null;bi.src=ri.src};
     lb.addEventListener("click",()=>{lb.style.transition="opacity .2s";lb.style.opacity=0;setTimeout(()=>lb.remove(),200)});document.body.appendChild(lb);return}
   const rd=e.target.closest(".ride"); if(rd&&!e.target.closest("a")){buzz(12);yeehaw();rd.animate([{transform:"rotate(0)"},{transform:"rotate(-2deg)"},{transform:"rotate(2deg)"},{transform:"rotate(0)"}],{duration:350})}
