@@ -317,7 +317,7 @@ body.g-open{overflow:hidden;overscroll-behavior:none}
 .gpk .gi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .gpk .gi .ge{position:absolute;right:5px;bottom:4px;font-size:22px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 .gpk b{display:block;flex:none;font:700 13.5px/1.1 var(--fd);padding:5px 3px 6px}
-.g-t{flex:1;font-family:var(--fd);font-weight:700;font-size:clamp(20px,6vw,28px);text-transform:uppercase;letter-spacing:.03em;text-align:center;line-height:1.1}
+.g-t{flex:1;font-family:var(--fd);font-weight:700;font-size:clamp(15px,5vw,24px);text-transform:uppercase;letter-spacing:.02em;text-align:center;line-height:1.05;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased;text-shadow:0 2px 0 rgba(10,20,90,.5)}
 .g-body{flex:1;min-height:0;overflow:auto;padding:10px 12px calc(16px + env(safe-area-inset-bottom));width:100%;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;text-align:center;-webkit-user-select:none;user-select:none}
 .g-body .g-msg{min-height:0}
 .g-msg{margin:0;font-size:16px;color:var(--muted);min-height:2.8em}
@@ -356,7 +356,7 @@ body.g-open{overflow:hidden;overscroll-behavior:none}
 #game{position:fixed}
 .g-topbg{position:absolute;left:0;right:0;top:0;height:var(--gth,70px);background:var(--deep);z-index:0}
 #gsnow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
-.g-top{position:relative;z-index:2}
+.g-top{position:relative;z-index:3;isolation:isolate}
 .g-body{position:relative;z-index:2}
 .g-body.fullg{padding:0;gap:0;position:relative;justify-content:flex-start;overflow:hidden}
 .g-body.fullg iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
@@ -844,14 +844,27 @@ const WIKI={"Peter Pan's Flight":"Peter Pan's Flight","Dumbo":"Dumbo the Flying 
  "Monsters Unchained: The Frankenstein Experiment":"Monsters Unchained: The Frankenstein Experiment","Curse of the Werewolf":"Curse of the Werewolf","Harry Potter and the Battle at the Ministry":"Harry Potter and the Battle at the Ministry",
  "Hiccup's Wing Gliders":"Hiccup's Wing Gliders","Dragon Racer's Rally":"Dragon Racer's Rally"};
 // ride photos: a few Wikipedia requests (40 titles each), kept on the phone afterwards
-let RIMG=store.get("rideImg2",null),rimgBusy=false;
-function loadRideImgs(){if(RIMG||rimgBusy)return;rimgBusy=true;const ts=[...new Set(Object.values(WIKI))],ch=[];for(let i=0;i<ts.length;i+=40)ch.push(ts.slice(i,i+40));
-  Promise.all(ch.map(c=>fetch("https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&pilimit=50&pithumbsize=240&titles="+encodeURIComponent(c.join("|"))).then(r=>r.json()).catch(()=>({}))))
-  .then(js=>{const mv={},by={};js.forEach(j=>{const q=j.query||{};(q.normalized||[]).concat(q.redirects||[]).forEach(x=>mv[x.from]=x.to);Object.values(q.pages||{}).forEach(pg=>{if(pg.thumbnail)by[pg.title]=pg.thumbnail.source})});
-    const out={};Object.keys(WIKI).forEach(n=>{let t=WIKI[n];for(let i=0;i<3&&mv[t];i++)t=mv[t];if(by[t])out[n]=by[t]});RIMG=out;if(Object.keys(out).length)store.set("rideImg2",out);if(view==="rides")render()}).catch(()=>{}).finally(()=>{rimgBusy=false})}
+// ride photos: real photos only (no logos). Wikipedia article picture if it is a photo, else a photo from the article, else a Commons search. Kept on the phone.
+let RIMG=store.get("rideImg3",null),rimgBusy=false;
+const NOTPHOTO=/logo|map|icon|poster|wordmark|signage|sign\.|entrance_sign|marquee|concept|\.svg/i;
+const wj=u=>fetch(u).then(r=>r.json()).catch(()=>({}));
+const WAPI="https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1",CAPI="https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*";
+const words=n=>n.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(" ").filter(w=>w.length>3&&!["ride","with","adventure","the"].includes(w));
+async function ridePhoto(r){const n=r[0],t=WIKI[n],ws=words(n),hit=x=>ws.filter(w=>x.toLowerCase().includes(w)).length;
+  if(t){let j=await wj(WAPI+"&prop=pageimages&piprop=thumbnail|name&pithumbsize=400&titles="+encodeURIComponent(t));const pg=Object.values((j.query||{}).pages||{})[0]||{};
+    if(pg.thumbnail&&/\.jpe?g$/i.test(pg.pageimage||"")&&!NOTPHOTO.test(pg.pageimage))return pg.thumbnail.source;
+    j=await wj(WAPI+"&generator=images&gimlimit=60&prop=imageinfo&iiprop=url|mime&iiurlwidth=400&titles="+encodeURIComponent(t));
+    const ims=Object.values((j.query||{}).pages||{}).filter(p=>p.imageinfo&&p.imageinfo[0].mime==="image/jpeg"&&!NOTPHOTO.test(p.title)).sort((a,b)=>hit(b.title)-hit(a.title));
+    if(ims.length)return ims[0].imageinfo[0].thumburl}
+  const j=await wj(CAPI+"&generator=search&gsrnamespace=6&gsrlimit=10&prop=imageinfo&iiprop=url|mime&iiurlwidth=400&gsrsearch="+encodeURIComponent(n.replace(/[–:!']/g," ")+" "+PARKN[r[1]]+" filemime:image/jpeg"));
+  const ps=Object.values((j.query||{}).pages||{}).filter(p=>p.imageinfo&&!NOTPHOTO.test(p.title)&&hit(p.title)>0).sort((a,b)=>(hit(b.title)-hit(a.title))||(a.index-b.index));
+  return ps.length?ps[0].imageinfo[0].thumburl:null}
+function loadRideImgs(){if(RIMG||rimgBusy)return;rimgBusy=true;const todo=RIDES.filter(r=>!CPHOTO[r[0]]),out={};let k=0;
+  const worker=async()=>{while(k<todo.length){const r=todo[k++];try{const u=await ridePhoto(r);if(u)out[r[0]]=u}catch(e){}}};
+  Promise.all(Array.from({length:6},worker)).then(()=>{RIMG=out;if(Object.keys(out).length)store.set("rideImg3",out);if(view==="rides")render()}).finally(()=>{rimgBusy=false})}
 const ytLink=r=>"https://www.youtube.com/results?search_query="+encodeURIComponent(r[0]+" "+PARKN[r[1]]+" ride POV");
 function rideCard(r){const i=RIDES.indexOf(r),g=GRAD[i%GRAD.length],off=!!cancelled[r[0]],im=CPHOTO[r[0]]?cimg(CPHOTO[r[0]],400):RIMG&&RIMG[r[0]],big=CPHOTO[r[0]]?cimg(CPHOTO[r[0]],1200):"";
-  return `<div class="ride${off?" off":""}" data-ride="${i}">${im?`<img class="rimg" src="${im}"${big?` data-big="${big}"`:""} data-n="${esc(r[0])}" alt="${esc(r[0])}" loading="lazy">`:`<div class="rimg remo" data-n="${esc(r[0])}" style="--a1:${g[0]};--a2:${g[1]}">${ART[r[0]]||"🎢"}</div>`}<button class="rx" data-cancel="${esc(r[0])}" aria-label="${off?"Put back":"Cancel"}: ${esc(r[0])}">${off?"↩ Put back":"✕"}</button><div class="n"><b>${r[0]}</b><small>${PARKN[r[1]]}${r[3]?" · "+r[3]:""}</small></div><div class="rt"><div class="rtop"><div class="h">${r[2]?r[2]+'"':"Any"}</div><div class="ok">${["L","B"].filter(id=>kids[id]>=r[2]).map(id=>`<span style="--a:${PEOPLE[id][1]}">${PEOPLE[id][0]}</span>`).join("")||'<span class="none">—</span>'}</div></div><a class="yt" href="${ytLink(r)}" target="_blank" rel="noopener">▶ Watch</a></div></div>`}
+  return `<div class="ride${off?" off":""}" data-ride="${i}">${im?`<img class="rimg" src="${im}"${big?` data-big="${big}"`:""} data-n="${esc(r[0])}" alt="${esc(r[0])}" loading="lazy">`:`<div class="rimg remo" data-n="${esc(r[0])}" style="--a1:${g[0]};--a2:${g[1]}">${ART[r[0]]||"🎢"}</div>`}<button class="rx" data-cancel="${esc(r[0])}" aria-label="${off?"Put back":"Cancel"}: ${esc(r[0])}">${off?"↩ Put back":"✕"}</button><div class="n"><b>${r[0]}</b><small>${PARKN[r[1]]}</small></div><div class="rt"><div class="rtop"><div class="h">${r[2]?r[2]+'"':"Any"}</div><div class="ok">${["L","B"].filter(id=>kids[id]>=r[2]).map(id=>`<span style="--a:${PEOPLE[id][1]}">${PEOPLE[id][0]}</span>`).join("")||'<span class="none">—</span>'}</div></div><a class="yt" href="${ytLink(r)}" target="_blank" rel="noopener">▶ Watch</a></div></div>`}
 function ridesView(){
   const k=id=>`<div class="kid" style="--a:${PEOPLE[id][1]}"><div class="ph" data-p="${id}">${av(id)}<div class="ph-nm"><b>${PEOPLE[id][0]}</b></div></div><div class="step"><button class="btn" data-k="${id}" data-s="-1" aria-label="Shorter">−</button><output>${kids[id]}"</output><button class="btn" data-k="${id}" data-s="1" aria-label="Taller">+</button></div></div>`;
   const f=[["all","All"],...PARKS];
