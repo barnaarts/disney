@@ -183,7 +183,7 @@ h2.sec{font-size:22px;margin:24px 0 10px}
 .step{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px}
 .btn{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);font-size:22px;font-weight:800;cursor:pointer}
 .step output{font-family:var(--fd);font-size:26px;font-weight:700;min-width:56px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.chips .chip{flex:1 1 auto;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.chips.pk2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.chips.pk2 .chip{text-align:center;padding:7px 6px}.chips.pk2 .chip[data-f=all]{grid-column:1/-1}
 .chip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font-weight:800;font-size:14px;cursor:pointer;min-height:40px}
 .chip.on{background:var(--pink);border-color:var(--pink);color:#fff}
 .ride{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:10px 14px;margin-bottom:8px;box-shadow:0 2px 0 var(--line)}
@@ -873,7 +873,7 @@ function ridesView(){
   const nm=x=>x.replace(/^The /,""),srt=(a,b)=>nm(a[0]).localeCompare(nm(b[0])),inF=r=>rideF==="all"||r[1]===rideF;
   const live=RIDES.filter(r=>inF(r)&&!cancelled[r[0]]),gone=RIDES.filter(r=>inF(r)&&cancelled[r[0]]).sort(srt),parks=PARKS.filter(p=>rideF==="all"||p[0]===rideF);
   return `  <div class="kids">${k("L")}${k("B")}</div>
-  <div class="chips">${f.map(x=>`<button class="chip${rideF===x[0]?" on":""}" data-f="${x[0]}">${x[1]}</button>`).join("")}</div>`+
+  <div class="chips pk2">${f.map(x=>`<button class="chip${rideF===x[0]?" on":""}" data-f="${x[0]}">${x[1]}</button>`).join("")}</div>`+
   parks.map(p=>{const l=live.filter(r=>r[1]===p[0]).sort(srt);return `<h2 class="sec pk">${p[1]}<small>${PDAY[p[0]]} · ${l.length} rides</small></h2>`+(l.map(rideCard).join("")||`<p class="foot" style="margin:0 0 8px;text-align:left">Every ride here is cancelled.</p>`)}).join("")+
   `<h2 class="sec pk cxh">❌ Cancelled<small>${gone.length} ride${gone.length===1?"":"s"}</small></h2>`+
   (gone.length?gone.map(rideCard).join(""):`<p class="foot" style="margin-top:0;text-align:left">Tap ✕ on a ride photo to move it here. Tap ↩ Put back to bring it back.</p>`)+
