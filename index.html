@@ -272,6 +272,12 @@ canvas#snowc{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none
 .steps li::before{counter-increment:s;content:counter(s);flex:0 0 26px;height:26px;border-radius:50%;background:var(--pink);color:#fff;font:700 14px/26px var(--fd);text-align:center}
 .steps b{white-space:nowrap}
 canvas#fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:50}
+.ride{position:relative}
+.rx{position:absolute;left:6px;top:6px;z-index:1;min-width:30px;height:30px;padding:0;border-radius:999px;border:2px solid #fff;background:rgba(20,20,60,.6);color:#fff;font:800 14px/1 var(--fb);display:grid;place-items:center;cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.ride.off{opacity:.62;filter:grayscale(.75)}
+.ride.off .rx{background:#10a99b;padding:0 9px;font-size:12.5px;white-space:nowrap}
+h2.pk{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:20px;margin:20px 0 8px}h2.pk small{font:800 13px var(--fb);color:var(--muted)}
+h2.cxh{margin-top:30px;padding-top:14px;border-top:2px dashed var(--line)}
 /* castle magic */
 .magic{position:fixed;inset:0;z-index:80;background:rgba(4,6,28,0);transition:background 2.7s ease;cursor:pointer}
 .magic.bye{pointer-events:none;transition:background 7s cubic-bezier(.15,.5,.25,1)}
@@ -285,6 +291,16 @@ body.g-open{overflow:hidden}
 .g-top{display:flex;align-items:center;gap:10px;padding:calc(10px + var(--sat)) 14px 10px;background:transparent;color:#fff}
 .g-top #g-x{width:52px;height:52px;padding:0;font-size:28px;line-height:1;display:grid;place-items:center;border-width:3px}
 .g-top button{border:2px solid rgba(255,255,255,.6);background:none;color:#fff;font-weight:800;font-size:14px;padding:6px 12px;border-radius:999px;cursor:pointer;flex:none;min-height:40px}
+.gpick{position:absolute;inset:var(--gth,70px) 0 0;z-index:4;overflow-y:auto;background:var(--bg);padding:14px 14px calc(20px + env(safe-area-inset-bottom));animation:rise .3s ease}
+.gpick[hidden]{display:none}
+.gpk-h{font-size:22px;font-weight:700;text-align:center;margin:2px 0 12px}
+.gpk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:520px;margin:0 auto}
+.gpk button{border:0;padding:0;background:var(--card);border-radius:18px;overflow:hidden;cursor:pointer;box-shadow:0 2px 0 var(--line),0 6px 14px rgba(40,30,120,.08);color:var(--ink);text-align:center}
+.gpk button.cur{outline:3px solid var(--gold)}
+.gpk .gi{position:relative;aspect-ratio:1;display:grid;place-items:center;font-size:44px;background:var(--gg)}
+.gpk .gi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gpk .gi .ge{position:absolute;right:5px;bottom:4px;font-size:22px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.gpk b{display:block;font:700 14px/1.15 var(--fd);padding:7px 4px 9px}
 .g-t{flex:1;font-family:var(--fd);font-weight:700;font-size:clamp(20px,6vw,28px);text-transform:uppercase;letter-spacing:.03em;text-align:center;line-height:1.1}
 .g-body{flex:1;min-height:0;overflow:auto;padding:10px 12px calc(16px + env(safe-area-inset-bottom));width:100%;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;text-align:center;-webkit-user-select:none;user-select:none}
 .g-body .g-msg{min-height:0}
@@ -326,6 +342,7 @@ body.g-open{overflow:hidden}
 .g-top{position:relative;z-index:2}
 .g-body{position:relative;z-index:2}
 .g-body.fullg{padding:0;gap:0;position:relative;justify-content:flex-start;overflow:hidden}
+.g-body.fullg iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
 .g-body.fullg canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:0!important;min-height:0!important;flex:none!important}
 .gpills{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:6px;z-index:2;pointer-events:none}
 .gp{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);color:#fff;font:700 16px var(--fd);padding:7px 13px;border-radius:999px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);white-space:nowrap}
@@ -435,8 +452,9 @@ body.g-open{overflow:hidden}
 </div>
 <div id="game" hidden>
   <div class="g-topbg"></div>
-  <div class="g-top"><button id="g-x" aria-label="Close games">✕</button><div class="g-t" id="g-title"></div><button id="g-next">Next ▸</button></div>
+  <div class="g-top"><button id="g-x" aria-label="Close games">✕</button><div class="g-t" id="g-title"></div><button id="g-pick" aria-label="Choose a game">🎮 Games</button><button id="g-next">Next ▸</button></div>
   <div class="g-body" id="g-body"></div>
+  <div class="gpick" id="gpick" hidden><div class="gpk-h f">Pick a game</div><div class="gpk" id="gpk"></div></div>
   <canvas id="gsnow" aria-hidden="true"></canvas>
 </div>
 <div id="inst" hidden><div class="ib" role="dialog" aria-label="Get the app">
@@ -567,14 +585,44 @@ const SHOWS=[
  ["21","6:30 PM","Fantasmic!","Hollywood Studios · reserved through our lunch package.","fire"]];
 
 // [ride, park, min inches (0 = none), note]
+// parks in the order we visit them
+const PARKS=[["EP","Epcot"],["MK","Magic Kingdom"],["US","Universal Studios"],["IOA","Islands of Adventure"],["HS","Hollywood Studios"],["EU","Epic Universe"]];
+const PARKN=Object.fromEntries(PARKS),PDAY={EP:"Fri 18",MK:"Sat 19",US:"Sun 20",IOA:"Sun 20",HS:"Mon 21",EU:"Tue 22"};
 const RIDES=[
  ["Peter Pan's Flight","MK",0,""],["Dumbo","MK",0,""],["The Barnstormer","MK",35,""],["Seven Dwarfs Mine Train","MK",38,""],
  ["Winnie the Pooh","MK",0,"Gentle"],["Haunted Mansion","MK",0,"Dark, spooky"],["Pirates of the Caribbean","MK",0,"Small drop"],
- ["Big Thunder Mountain","MK",38,""],["Tiana's Bayou Adventure","MK",40,"50-ft drop, you get wet"],["Space Mountain","MK",44,"In the dark"],
+ ["Big Thunder Mountain","MK",38,""],["Tiana's Bayou Adventure","MK",40,"50-ft drop, you get wet · back from refurb Fri 18 Dec"],["Space Mountain","MK",44,"In the dark"],
  ["Buzz Lightyear","MK",0,""],["PeopleMover","MK",0,""],
+ ["TRON Lightcycle / Run","MK",48,"Fast coaster","🏍️"],["Jungle Cruise","MK",0,"Boat ride, silly jokes","🐊"],["The Magic Carpets of Aladdin","MK",0,"Spinner","🧞"],
+ ["Mad Tea Party","MK",0,"Spinning cups","☕"],["Under the Sea – Journey of the Little Mermaid","MK",0,"Gentle","🧜‍♀️"],["Prince Charming Regal Carrousel","MK",0,"","🎠"],
+ ["it's a small world","MK",0,"Boat ride","🌍"],["Astro Orbiter","MK",0,"High up","🪐"],["Liberty Square Riverboat","MK",0,"","⛴️"],
  ["Toy Story Mania!","HS",0,""],["Runaway Railway","HS",0,""],["Alien Swirling Saucers","HS",32,"Spinning"],["Slinky Dog Dash","HS",38,"Family coaster"],
  ["Smugglers Run","HS",38,"Motion simulator"],["Rise of the Resistance","HS",40,"Rider Switch"],["Star Tours","HS",40,"Motion simulator"],
- ["Tower of Terror","HS",40,"Big drops in the dark — very scary"],["Rock 'n' Roller Coaster","HS",48,"Adults via Rider Switch"]];
+ ["Tower of Terror","HS",40,"Big drops in the dark — very scary"],["Rock 'n' Roller Coaster","HS",48,"Now starring The Muppets · adults via Rider Switch"],
+ ["Guardians of the Galaxy: Cosmic Rewind","EP",42,"Spinning coaster in the dark","🌌"],["Test Track","EP",40,"Fast car ride","🏎️"],["Mission: SPACE","EP",40,"Green = gentle · Orange = intense, 44\"","🚀"],
+ ["Soarin'","EP",40,"Hang-glider over the world","🪂"],["Frozen Ever After","EP",0,"Boat, small drop","❄️"],["Remy's Ratatouille Adventure","EP",0,"3D, trackless","🐀"],
+ ["Spaceship Earth","EP",0,"Inside the big ball","🌐"],["The Seas with Nemo & Friends","EP",0,"Gentle","🐠"],["Living with the Land","EP",0,"Boat ride, greenhouses","🌱"],
+ ["Journey Into Imagination with Figment","EP",0,"","🐉"],["Gran Fiesta Tour","EP",0,"Boat ride, Mexico pavilion","🪅"],
+ ["Harry Potter and the Escape from Gringotts","US",42,"Diagon Alley · 3D coaster in the dark","🐲"],["Hogwarts Express – King's Cross","US",0,"Train to Hogsmeade · needs Park-to-Park","🚂"],
+ ["Revenge of the Mummy","US",48,"Dark coaster, fire","🧟"],["Men in Black: Alien Attack","US",42,"Shooting game, spinning","👽"],["Transformers: The Ride 3D","US",40,"","🤖"],
+ ["The Simpsons Ride","US",40,"Motion simulator","🍩"],["Kang & Kodos' Twirl 'n' Hurl","US",0,"Spinner","🛸"],["Race Through New York with Jimmy Fallon","US",40,"Motion simulator","🗽"],
+ ["E.T. Adventure","US",34,"Bike flight","🚲"],["Despicable Me Minion Mayhem","US",40,"Simulator · still seats for any height","🍌"],["Villain-Con Minion Blast","US",0,"Shooting game","🔫"],
+ ["Trolls Trollercoaster","US",36,"Kids' coaster · DreamWorks Land","🌈"],
+ ["Harry Potter and the Forbidden Journey","IOA",48,"Inside Hogwarts Castle · intense","🧙"],["Hagrid's Magical Creatures Motorbike Adventure","IOA",48,"Coaster","🏍️"],
+ ["Flight of the Hippogriff","IOA",36,"Kids' coaster","🦅"],["Hogwarts Express – Hogsmeade","IOA",0,"Train back to King's Cross","🚂"],
+ ["Jurassic World VelociCoaster","IOA",51,"Very intense coaster","🦖"],["Jurassic Park River Adventure","IOA",42,"T. rex + 85-ft drop · you get soaked","🦕"],
+ ["Pteranodon Flyers","IOA",36,"Kids 36–56\" only, adult rides with a child","🦅"],["Camp Jurassic","IOA",0,"Play area","🌿"],
+ ["Skull Island: Reign of Kong","IOA",36,"Scary","🦍"],["The Amazing Adventures of Spider-Man","IOA",40,"3D","🕷️"],["The Incredible Hulk Coaster","IOA",54,"Big loops","💚"],
+ ["Doctor Doom's Fearfall","IOA",52,"Drop tower","🗼"],["Storm Force Accelatron","IOA",0,"Spinning cups","🌪️"],
+ ["Dudley Do-Right's Ripsaw Falls","IOA",44,"You get soaked","🪵"],["Popeye & Bluto's Bilge-Rat Barges","IOA",42,"You get soaked","🛟"],
+ ["The Cat in the Hat","IOA",36,"","🎩"],["One Fish, Two Fish, Red Fish, Blue Fish","IOA",0,"Squirts water","🐟"],["High in the Sky Seuss Trolley Train Ride!","IOA",34,"","🚋"],
+ ["Caro-Seuss-el","IOA",0,"","🎠"],
+ ["Stardust Racers","EU",48,"Racing coaster","💫"],["Constellation Carousel","EU",0,"","⭐"],["Mario Kart: Bowser's Challenge","EU",40,"AR shooting game","🏁"],
+ ["Yoshi's Adventure","EU",34,"Gentle","🦖"],["Mine-Cart Madness","EU",40,"Family coaster","🛒"],
+ ["Monsters Unchained: The Frankenstein Experiment","EU",48,"Scary","🧟"],["Curse of the Werewolf","EU",48,"Spinning coaster","🐺"],
+ ["Harry Potter and the Battle at the Ministry","EU",40,"Ministry of Magic","🪄"],["Hiccup's Wing Gliders","EU",48,"Coaster","🐉"],["Dragon Racer's Rally","EU",48,"Spins upside down","🌀"],
+ ["Fyre Drill","EU",0,"Boat, you get wet","💦"]];
+RIDES.forEach(r=>{if(r[4]&&!ART[r[0]])ART[r[0]]=r[4]});
 
 const TODO=[
  ["uni-tix","Add the Universal tickets to the Universal Orlando app","Jason · steps in Info → Tickets. Consider Express passes","Now"],
@@ -648,15 +696,21 @@ const SFX=(()=>{
    ["🐘 Toot",()=>osc("sawtooth",250,520,.6,.25,0,900,0,[7,25])],
    ["💨 Pfffrt",()=>osc("sawtooth",95,70,.55,.45,0,0,450,[28,22])],
    ["🔫 Bang!",()=>{hiss(.07,.9,0,"highpass",1500);hiss(.4,.45,0,"lowpass",900);osc("sine",170,42,.3,.6,0);hiss(.6,.08,.12,"bandpass",400)}],
+   ["🔫 Pew pew!",()=>{osc("square",1900,260,.16,.16,0);osc("square",1900,260,.16,.16,.2)}],
+   ["🔫 Rat-a-tat!",()=>{for(let i=0;i<7;i++){hiss(.05,.6,i*.075,"highpass",1800);osc("sine",150,50,.07,.35,i*.075)}}],
+   ["💣 Kaboom!",()=>{hiss(1.1,.7,0,"lowpass",500);osc("sine",110,28,.9,.7,0);hiss(.12,.5,0,"highpass",1200)}],
+   ["🔫 Ka-chunk BOOM!",()=>{hiss(.04,.4,0,"bandpass",2600);hiss(.04,.4,.13,"bandpass",2000);hiss(.08,.9,.38,"highpass",1200);hiss(.5,.6,.38,"lowpass",700);osc("sine",140,35,.4,.6,.38)}],
+   ["🔫 Zap zap!",()=>{osc("sawtooth",400,2200,.18,.12,0,0,0,[40,120]);osc("sawtooth",400,2200,.18,.12,.24,0,0,[40,120])}],
    ["🕰️ Cuckoo",()=>{osc("sine",760,740,.18,.3,0);osc("sine",610,600,.3,.3,.22);osc("sine",760,740,.18,.3,.65);osc("sine",610,600,.3,.3,.87)}],
    ["🔔 Ding dong",()=>{osc("sine",660,655,.9,.3,0);osc("sine",523,520,1.3,.3,.45)}],
    ["🚨 Wee-woo",()=>{for(let i=0;i<3;i++){osc("sine",650,950,.3,.2,i*.6);osc("sine",950,650,.3,.2,i*.6+.3)}}],
    ["💋 Smack",()=>{osc("sine",1400,300,.08,.4,0);hiss(.04,.3,0,"highpass",2000)}],
    ["🤧 Achoo",()=>{osc("sine",500,900,.35,.15,0);hiss(.35,.5,.4,"bandpass",2500)}]]})();
 // Bowie always gets the gun sound; everyone else gets a random one from the rest
-const GUN=SFX.findIndex(s=>s[0].startsWith("🔫")),PSOUND={B:GUN},OTHERS=ALL.filter(k=>k!=="B");shuffle([...SFX.keys()].filter(i=>i!==GUN)).slice(0,OTHERS.length).forEach((n,i)=>PSOUND[OTHERS[i]]=n);
+// Bowie and London always get guns, a different one each tap; everyone else gets one fixed random sound
+const GUNS=[...SFX.keys()].filter(i=>/^(🔫|💣)/.test(SFX[i][0])),GUNI={B:0,L:3},PSOUND={},OTHERS=ALL.filter(k=>!(k in GUNI));shuffle([...SFX.keys()].filter(i=>!GUNS.includes(i))).slice(0,OTHERS.length).forEach((n,i)=>PSOUND[OTHERS[i]]=n);
 function popLabel(el,txt){const r=el.getBoundingClientRect(),b=document.createElement("div");b.className="sfx";b.textContent=txt;b.style.left=(r.left+r.width/2)+"px";b.style.top=(r.top+10)+"px";document.body.appendChild(b);setTimeout(()=>b.remove(),1300)}
-function funny(k){if(!ac())return;const s=SFX[PSOUND[k]!=null?PSOUND[k]:Math.random()*SFX.length|0];s[1]();return s[0]}
+function funny(k){if(!ac())return;const s=SFX[k in GUNI?GUNS[GUNI[k]++%GUNS.length]:PSOUND[k]!=null?PSOUND[k]:Math.random()*SFX.length|0];s[1]();return s[0]}
 function whistle(){const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(2400,t+.5);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.05,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.55);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.6)}
 
@@ -693,7 +747,7 @@ const MOVES={
  stretch:{k:[{transform:"scale(1,1)"},{transform:"scale(.92,1.14)"},{transform:"scale(.95,1.1)"},{transform:"scale(1.04,.96)"},{transform:"scale(1,1)"}],d:900,o:"50% 100%"},
  recoil:{k:[{transform:"translateY(0) rotate(0) scale(1)"},{transform:"translateY(6%) rotate(-6deg) scale(.94)"},{transform:"translateY(-10%) rotate(4deg) scale(1.08)"},{transform:"translateY(0) rotate(0) scale(1)"}],d:500},
  spin:{k:[{transform:"rotate(0)"},{transform:"rotate(360deg)"}],d:700}};
-const SOUNDMOVE={"🦆":"waddle","🐷":"waddle","🐑":"waddle","🐦":"hop","🐸":"hop","🧸":"hop","🌀":"boing","📯":"shake","🤡":"shake","🐶":"shake","🚨":"spin","🔔":"swing","🕰️":"swing","🦉":"swing","🐱":"stretch","🐄":"stretch","🐘":"stretch","🐓":"stretch","🔫":"recoil","🤧":"recoil","💨":"recoil","💋":"recoil"};
+const SOUNDMOVE={"🦆":"waddle","🐷":"waddle","🐑":"waddle","🐦":"hop","🐸":"hop","🧸":"hop","🌀":"boing","📯":"shake","🤡":"shake","🐶":"shake","🚨":"spin","🔔":"swing","🕰️":"swing","🦉":"swing","🐱":"stretch","🐄":"stretch","🐘":"stretch","🐓":"stretch","🔫":"recoil","💣":"recoil","🤧":"recoil","💨":"recoil","💋":"recoil"};
 let lastMove="";
 function playMove(el,mv){const m=MOVES[mv];if(el&&m)el.animate(m.k.map(f=>m.o?{...f,transformOrigin:m.o}:f),{duration:m.d,easing:"ease-in-out"})}
 function et(){const p=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());const g=t=>p.find(x=>x.type===t).value;return{date:g("year")+"-"+g("month")+"-"+g("day"),min:+g("hour")*60+ +g("minute")}}
@@ -701,7 +755,7 @@ const toMin=t=>{const[h,m]=t.split(":");return h*60+ +m};
 const todayId=()=>{const n=et();return n.date.startsWith("2026-12-")&&DAYS.some(d=>d.id===n.date.slice(8))?n.date.slice(8):null};
 
 let view="days", day=todayId()||"all", rideF=store.get("rideF","all");
-const kids=store.get("kids",{L:44,B:38}), done=store.get("done",{});
+const kids=store.get("kids",{L:44,B:38}), done=store.get("done",{}), cancelled=store.get("cancelRides",{});
 
 function av(k){const p=PEOPLE[k];return PH[k]?`<span class="av" style="--a:${p[1]}"><img src="${PH[k]}" alt="${p[0]}" loading="lazy"></span>`:`<span class="av" style="--a:${p[1]}" title="${p[0]}">${p[0][0]}</span>`}
 const code=k=>CODES[k]?`<span class="code">${CODES[k]}</span>`:"In the booking email";
@@ -755,23 +809,44 @@ const WIKI={"Peter Pan's Flight":"Peter Pan's Flight","Dumbo":"Dumbo the Flying 
  "Winnie the Pooh":"The Many Adventures of Winnie the Pooh","Haunted Mansion":"Haunted Mansion","Pirates of the Caribbean":"Pirates of the Caribbean (attraction)","Big Thunder Mountain":"Big Thunder Mountain Railroad",
  "Tiana's Bayou Adventure":"Tiana's Bayou Adventure","Space Mountain":"Space Mountain (Magic Kingdom)","Buzz Lightyear":"Buzz Lightyear's Space Ranger Spin","PeopleMover":"Tomorrowland Transit Authority PeopleMover",
  "Toy Story Mania!":"Toy Story Mania!","Runaway Railway":"Mickey & Minnie's Runaway Railway","Alien Swirling Saucers":"Alien Swirling Saucers","Slinky Dog Dash":"Slinky Dog Dash",
- "Smugglers Run":"Millennium Falcon: Smugglers Run","Rise of the Resistance":"Star Wars: Rise of the Resistance","Star Tours":"Star Tours – The Adventures Continue","Tower of Terror":"The Twilight Zone Tower of Terror","Rock 'n' Roller Coaster":"Rock 'n' Roller Coaster Starring Aerosmith"};
-// ride photos: one Wikipedia request, kept on the phone afterwards
-let RIMG=store.get("rideImg1",null),rimgBusy=false;
-function loadRideImgs(){if(RIMG||rimgBusy)return;rimgBusy=true;const ts=[...new Set(Object.values(WIKI))];
-  fetch("https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&pithumbsize=240&titles="+encodeURIComponent(ts.join("|")))
-  .then(r=>r.json()).then(j=>{const q=j.query||{},mv={};(q.normalized||[]).concat(q.redirects||[]).forEach(x=>mv[x.from]=x.to);const by={};Object.values(q.pages||{}).forEach(pg=>{if(pg.thumbnail)by[pg.title]=pg.thumbnail.source});
-    const out={};Object.keys(WIKI).forEach(n=>{let t=WIKI[n];for(let i=0;i<3&&mv[t];i++)t=mv[t];if(by[t])out[n]=by[t]});RIMG=out;store.set("rideImg1",out);if(view==="rides")render()}).catch(()=>{}).finally(()=>{rimgBusy=false})}
-const ytLink=r=>"https://www.youtube.com/results?search_query="+encodeURIComponent(r[0]+" "+(r[1]==="MK"?"Magic Kingdom":"Hollywood Studios")+" ride POV");
+ "Smugglers Run":"Millennium Falcon: Smugglers Run","Rise of the Resistance":"Star Wars: Rise of the Resistance","Star Tours":"Star Tours – The Adventures Continue","Tower of Terror":"The Twilight Zone Tower of Terror","Rock 'n' Roller Coaster":"Rock 'n' Roller Coaster Starring Aerosmith",
+ "TRON Lightcycle / Run":"Tron Lightcycle Power Run","Jungle Cruise":"Jungle Cruise","The Magic Carpets of Aladdin":"The Magic Carpets of Aladdin","Mad Tea Party":"Mad Tea Party","Under the Sea – Journey of the Little Mermaid":"Under the Sea: Journey of the Little Mermaid",
+ "Prince Charming Regal Carrousel":"Prince Charming Regal Carrousel","it's a small world":"It's a Small World","Astro Orbiter":"Astro Orbiter","Liberty Square Riverboat":"Liberty Square Riverboat",
+ "Guardians of the Galaxy: Cosmic Rewind":"Guardians of the Galaxy: Cosmic Rewind","Test Track":"Test Track","Mission: SPACE":"Mission: Space","Soarin'":"Soarin'","Frozen Ever After":"Frozen Ever After",
+ "Remy's Ratatouille Adventure":"Remy's Ratatouille Adventure","Spaceship Earth":"Spaceship Earth","The Seas with Nemo & Friends":"The Seas with Nemo & Friends","Living with the Land":"Living with the Land",
+ "Journey Into Imagination with Figment":"Journey Into Imagination with Figment","Gran Fiesta Tour":"Gran Fiesta Tour Starring The Three Caballeros",
+ "Harry Potter and the Escape from Gringotts":"Harry Potter and the Escape from Gringotts","Hogwarts Express – King's Cross":"Hogwarts Express (Universal Orlando Resort)","Hogwarts Express – Hogsmeade":"Hogwarts Express (Universal Orlando Resort)",
+ "Revenge of the Mummy":"Revenge of the Mummy","Men in Black: Alien Attack":"Men in Black: Alien Attack","Transformers: The Ride 3D":"Transformers: The Ride","The Simpsons Ride":"The Simpsons Ride",
+ "Kang & Kodos' Twirl 'n' Hurl":"Kang & Kodos' Twirl 'n' Hurl","Race Through New York with Jimmy Fallon":"Race Through New York Starring Jimmy Fallon","E.T. Adventure":"E.T. Adventure",
+ "Despicable Me Minion Mayhem":"Despicable Me Minion Mayhem","Villain-Con Minion Blast":"Illumination's Villain-Con Minion Blast","Trolls Trollercoaster":"Trolls Trollercoaster",
+ "Harry Potter and the Forbidden Journey":"Harry Potter and the Forbidden Journey","Hagrid's Magical Creatures Motorbike Adventure":"Hagrid's Magical Creatures Motorbike Adventure","Flight of the Hippogriff":"Flight of the Hippogriff",
+ "Jurassic World VelociCoaster":"Jurassic World VelociCoaster","Jurassic Park River Adventure":"Jurassic Park River Adventure","Pteranodon Flyers":"Pteranodon Flyers","Camp Jurassic":"Camp Jurassic",
+ "Skull Island: Reign of Kong":"Skull Island: Reign of Kong","The Amazing Adventures of Spider-Man":"The Amazing Adventures of Spider-Man","The Incredible Hulk Coaster":"The Incredible Hulk Coaster",
+ "Doctor Doom's Fearfall":"Doctor Doom's Fearfall","Storm Force Accelatron":"Storm Force Accelatron","Dudley Do-Right's Ripsaw Falls":"Dudley Do-Right's Ripsaw Falls","Popeye & Bluto's Bilge-Rat Barges":"Popeye & Bluto's Bilge-Rat Barges",
+ "The Cat in the Hat":"The Cat in the Hat (ride)","Caro-Seuss-el":"Caro-Seuss-el","Stardust Racers":"Stardust Racers","Mario Kart: Bowser's Challenge":"Mario Kart: Bowser's Challenge","Mine-Cart Madness":"Mine-Cart Madness",
+ "Monsters Unchained: The Frankenstein Experiment":"Monsters Unchained: The Frankenstein Experiment","Curse of the Werewolf":"Curse of the Werewolf","Harry Potter and the Battle at the Ministry":"Harry Potter and the Battle at the Ministry",
+ "Hiccup's Wing Gliders":"Hiccup's Wing Gliders","Dragon Racer's Rally":"Dragon Racer's Rally"};
+// ride photos: a few Wikipedia requests (40 titles each), kept on the phone afterwards
+let RIMG=store.get("rideImg2",null),rimgBusy=false;
+function loadRideImgs(){if(RIMG||rimgBusy)return;rimgBusy=true;const ts=[...new Set(Object.values(WIKI))],ch=[];for(let i=0;i<ts.length;i+=40)ch.push(ts.slice(i,i+40));
+  Promise.all(ch.map(c=>fetch("https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&pilimit=50&pithumbsize=240&titles="+encodeURIComponent(c.join("|"))).then(r=>r.json()).catch(()=>({}))))
+  .then(js=>{const mv={},by={};js.forEach(j=>{const q=j.query||{};(q.normalized||[]).concat(q.redirects||[]).forEach(x=>mv[x.from]=x.to);Object.values(q.pages||{}).forEach(pg=>{if(pg.thumbnail)by[pg.title]=pg.thumbnail.source})});
+    const out={};Object.keys(WIKI).forEach(n=>{let t=WIKI[n];for(let i=0;i<3&&mv[t];i++)t=mv[t];if(by[t])out[n]=by[t]});RIMG=out;if(Object.keys(out).length)store.set("rideImg2",out);if(view==="rides")render()}).catch(()=>{}).finally(()=>{rimgBusy=false})}
+const ytLink=r=>"https://www.youtube.com/results?search_query="+encodeURIComponent(r[0]+" "+PARKN[r[1]]+" ride POV");
+function rideCard(r){const i=RIDES.indexOf(r),g=GRAD[i%GRAD.length],off=!!cancelled[r[0]],im=CPHOTO[r[0]]?cimg(CPHOTO[r[0]],400):RIMG&&RIMG[r[0]],big=CPHOTO[r[0]]?cimg(CPHOTO[r[0]],1200):"";
+  return `<div class="ride${off?" off":""}" data-ride="${i}">${im?`<img class="rimg" src="${im}"${big?` data-big="${big}"`:""} data-n="${esc(r[0])}" alt="${esc(r[0])}" loading="lazy">`:`<div class="rimg remo" data-n="${esc(r[0])}" style="--a1:${g[0]};--a2:${g[1]}">${ART[r[0]]||"🎢"}</div>`}<button class="rx" data-cancel="${esc(r[0])}" aria-label="${off?"Put back":"Cancel"}: ${esc(r[0])}">${off?"↩ Put back":"✕"}</button><div class="n"><b>${r[0]}</b><small>${PARKN[r[1]]}${r[3]?" · "+r[3]:""}</small></div><div class="rt"><div class="rtop"><div class="h">${r[2]?r[2]+'"':"Any"}</div><div class="ok">${["L","B"].filter(id=>kids[id]>=r[2]).map(id=>`<span style="--a:${PEOPLE[id][1]}">${PEOPLE[id][0]}</span>`).join("")||'<span class="none">—</span>'}</div></div><a class="yt" href="${ytLink(r)}" target="_blank" rel="noopener">▶ Watch</a></div></div>`}
 function ridesView(){
   const k=id=>`<div class="kid" style="--a:${PEOPLE[id][1]}"><div class="ph" data-p="${id}">${av(id)}<div class="ph-nm"><b>${PEOPLE[id][0]}</b></div></div><div class="step"><button class="btn" data-k="${id}" data-s="-1" aria-label="Shorter">−</button><output>${kids[id]}"</output><button class="btn" data-k="${id}" data-s="1" aria-label="Taller">+</button></div></div>`;
-  const f=[["all","All"],["MK","Magic Kingdom"],["HS","Hollywood Studios"]];
-  const nm=x=>x.replace(/^The /,"");const list=RIDES.filter(r=>rideF==="all"||r[1]===rideF).sort((a,b)=>nm(a[0]).localeCompare(nm(b[0])));
+  const f=[["all","All"],...PARKS];
+  const nm=x=>x.replace(/^The /,""),srt=(a,b)=>nm(a[0]).localeCompare(nm(b[0])),inF=r=>rideF==="all"||r[1]===rideF;
+  const live=RIDES.filter(r=>inF(r)&&!cancelled[r[0]]),gone=RIDES.filter(r=>inF(r)&&cancelled[r[0]]).sort(srt),parks=PARKS.filter(p=>rideF==="all"||p[0]===rideF);
   return `<div class="note">Set each kid's height — measure both at the park entrance. Bowie is about 38–39", London 44–47".</div>
   <div class="kids">${k("L")}${k("B")}</div>
   <div class="chips">${f.map(x=>`<button class="chip${rideF===x[0]?" on":""}" data-f="${x[0]}">${x[1]}</button>`).join("")}</div>`+
-  list.map((r,i)=>{const g=GRAD[i%GRAD.length],im=CPHOTO[r[0]]?cimg(CPHOTO[r[0]],400):RIMG&&RIMG[r[0]],big=CPHOTO[r[0]]?cimg(CPHOTO[r[0]],1200):"";return `<div class="ride" data-ride="${i}">${im?`<img class="rimg" src="${im}"${big?` data-big="${big}"`:""} data-n="${esc(r[0])}" alt="${esc(r[0])}" loading="lazy">`:`<div class="rimg remo" data-n="${esc(r[0])}" style="--a1:${g[0]};--a2:${g[1]}">${ART[r[0]]||"🎢"}</div>`}<div class="n"><b>${r[0]}</b><small>${r[1]==="MK"?"Magic Kingdom":"Hollywood Studios"}${r[3]?" · "+r[3]:""}</small></div><div class="rt"><div class="rtop"><div class="h">${r[2]?r[2]+'"':"Any"}</div><div class="ok">${["L","B"].filter(id=>kids[id]>=r[2]).map(id=>`<span style="--a:${PEOPLE[id][1]}">${PEOPLE[id][0]}</span>`).join("")||'<span class="none">—</span>'}</div></div><a class="yt" href="${ytLink(r)}" target="_blank" rel="noopener">▶ Watch</a></div></div>`}).join("")+
-  `<p class="foot">Universal rides will be added once Jason's plan is in.</p>`;
+  parks.map(p=>{const l=live.filter(r=>r[1]===p[0]).sort(srt);return `<h2 class="sec pk">${p[1]}<small>${PDAY[p[0]]} · ${l.length} rides</small></h2>`+(l.map(rideCard).join("")||`<p class="foot" style="margin:0 0 8px;text-align:left">Every ride here is cancelled.</p>`)}).join("")+
+  `<h2 class="sec pk cxh">❌ Cancelled<small>${gone.length} ride${gone.length===1?"":"s"}</small></h2>`+
+  (gone.length?gone.map(rideCard).join(""):`<p class="foot" style="margin-top:0;text-align:left">Tap ✕ on a ride photo to move it here. Tap ↩ Put back to bring it back.</p>`)+
+  `<p class="foot">Cancelled rides are saved on this phone only. Heights: always check the sign at the ride.</p>`;
 }
 function todoView(){
   const n=TODO.filter(t=>done[t[0]]).length, ll=Date.UTC(2026,11,15,12,0)-Date.now();
@@ -1054,7 +1129,7 @@ function playTour(){const run=++tourRunId,id=tourId,seq=tripSeq(id),alive=()=>ru
 const IDX=[];
 DAYS.forEach(d=>d.ev.forEach((e,i)=>IDX.push({k:"ev",d:d.id,i,c:COL[e[4]],t:e[2],s:e[3],w:`${d.dow} ${d.id} Dec · ${e[1]}`})));
 SHOWS.forEach(s=>IDX.push({k:"shows",c:"var(--c-show)",t:s[2],s:s[3],w:`Show · ${s[0]} Dec · ${s[1]}`}));
-RIDES.forEach(r=>IDX.push({k:"rides",c:"var(--c-ride)",t:r[0],s:r[3],w:`Ride · ${r[2]?r[2]+'" min':"no minimum"}`}));
+RIDES.forEach(r=>IDX.push({k:"rides",c:"var(--c-ride)",t:r[0],s:r[3],w:`Ride · ${PARKN[r[1]]} · ${r[2]?r[2]+'" min':"no minimum"}`}));
 PLACES.forEach(p=>IDX.push({k:"map",c:p[4],t:p[1],s:p[6],w:"Map"}));
 TODO.forEach(t=>IDX.push({k:"todo",c:"var(--c-move)",t:t[1],s:t[2],w:"To do"}));
 const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1084,7 +1159,7 @@ const best=k=>{try{return +localStorage.getItem("g-"+k)||0}catch(e){return 0}};
 const setBest=(k,v,lower)=>{const o=best(k);if(!o||(lower?v<o:v>o)){try{localStorage.setItem("g-"+k,v)}catch(e){}return true}return false};
 const win=()=>{chime();buzz(15)}, lose=()=>{buzzer();buzz([30,40,30])};
 
-const SIMON={title:"Copy the magic",start(){
+const SIMON={ico:"⭐",img:"",title:"Copy the magic",start(){
   const P=[{e:"⭐",c:"#ffc53d",f:523},{e:"🎄",c:"#10a99b",f:659},{e:"🏰",c:"#ff4f9a",f:784},{e:"🎆",c:"#3a5cf0",f:1047}];
   gbody.innerHTML=`<p class="g-msg" id="sm-m">Watch the lights, then tap them in the same order.</p><div class="sim">${P.map((p,i)=>`<button data-i="${i}" style="--c:${p.c}">${p.e}</button>`).join("")}</div>
    <div class="g-score">Round <b id="sm-r">0</b> · Best <b>${best("simon")}</b></div><button class="g-btn" id="sm-go">Start</button>`;
@@ -1098,7 +1173,7 @@ const SIMON={title:"Copy the magic",start(){
     if(i!==seq[pos]){listen=false;lose();const r=seq.length-1;$("#sm-m").textContent=setBest("simon",r)?`New best: ${r} rounds!`:`Oops! You reached round ${seq.length}.`;$("#sm-go").textContent="Play again";$("#sm-go").hidden=false;return}
     if(++pos===seq.length){listen=false;later(()=>{win();next()},600)}})}};
 
-const MEMORY={title:"Match the pairs",start(){
+const MEMORY={ico:"🃏",img:"K",title:"Match the pairs",start(){
   const E=[...ALL.filter(k=>PH[k]).map(k=>"p:"+k),...shuffle(["🏰","🎆","🎢","🎄","🚀","🦖","🎠","⭐","🦄","🍭"]).slice(0,3)],cards=shuffle([...E,...E]);let open=[],got=0,moves=0,lock=false;
   const EG=["linear-gradient(135deg,#ffd877,#ff7a1a)","linear-gradient(135deg,#8fd3ff,#3a5cf0)","linear-gradient(135deg,#a7f3d0,#10a99b)","linear-gradient(135deg,#ffb3d6,#ff4f9a)","linear-gradient(135deg,#d4b8ff,#8b3ffc)"];
   const face=e=>e.startsWith("p:")?`<img src="${PH[e.slice(2)]}" alt="">`:`<span class="emo" style="background:${EG[[...e].length+e.codePointAt(0)%5]||EG[e.codePointAt(0)%5]}">${e}</span>`;
@@ -1111,7 +1186,7 @@ const MEMORY={title:"Match the pairs",start(){
         if(got===E.length){setBest("memory",moves,true);sparkle();if(!calm)boom(innerWidth/2,innerHeight*.5);gbody.querySelector(".g-msg").textContent=`All pairs in ${moves} moves!`}}
       else{lock=true;later(()=>{a.classList.remove("up");c.classList.remove("up");open=[];lock=false},800)}}})}};
 
-const WHO={title:"Who's that?",start(){
+const WHO={ico:"❓",img:"L",title:"Who's that?",start(){
   const ppl=Object.keys(PH),R=6;let r=0,score=0;
   gbody.innerHTML=`<p class="g-msg">A super close-up of someone in the family. Who is it?</p><div class="who" id="wh"></div><div class="opts" id="wo"></div>
    <div class="g-score">Round <b id="wr">1</b>/${R} · Score <b id="ws">0</b> · Best <b>${best("who")}</b></div><button class="g-btn" id="wn" hidden>Next</button>`;
@@ -1124,7 +1199,7 @@ const WHO={title:"Who's that?",start(){
       r++;if(r<R){$("#wn").hidden=false;$("#wn").textContent="Next"}else{setBest("who",score);$("#wn").textContent="Play again";$("#wn").hidden=false;r=-1;score=0}})};
   $("#wn").onclick=()=>{buzz();if(r===-1){r=0;$("#ws").textContent=0}round()};round()}};
 
-const TALL={title:"Tall enough?",start(){
+const TALL={ico:"📏",img:"B",title:"Tall enough?",start(){
   const R=8;let r=0,score=0;const rides=RIDES.filter(x=>x[2]>0);
   gbody.innerHTML=`<p class="g-msg">Guess if each kid is tall enough for the ride. Heights come from the Rides tab.</p><div class="gq" id="tq"></div><div class="opts" id="to"></div><div class="g-msg" id="tn"></div>
    <div class="g-score">Question <b id="tr">1</b>/${R} · Score <b id="ts">0</b> · Best <b>${best("tall")}</b></div><button class="g-btn" id="tx" hidden>Next</button>`;
@@ -1136,7 +1211,7 @@ const TALL={title:"Tall enough?",start(){
       if(r<R){$("#tx").textContent="Next"}else{setBest("tall",score);$("#tx").textContent="Play again";r=-1;score=0}$("#tx").hidden=false})};
   $("#tx").onclick=()=>{buzz();if(r===-1){r=0;$("#ts").textContent=0}q()};q()}};
 
-const FIRST={title:"What comes first?",start(){
+const FIRST={ico:"⏱️",img:"",title:"What comes first?",start(){
   const R=8;let r=0,score=0;const days=DAYS.filter(d=>d.ev.length>3);
   gbody.innerHTML=`<p class="g-msg">Two things from the same day. Tap the one that happens first.</p><div class="gq" id="fd"></div><div class="opts" id="fo" style="grid-template-columns:1fr"></div>
    <div class="g-score">Question <b id="fr">1</b>/${R} · Score <b id="fs">0</b> · Best <b>${best("first")}</b></div><button class="g-btn" id="fx2" hidden>Next</button>`;
@@ -1148,7 +1223,7 @@ const FIRST={title:"What comes first?",start(){
       $("#fs").textContent=score;r++;if(r<R){$("#fx2").textContent="Next"}else{setBest("first",score);$("#fx2").textContent="Play again";r=-1;score=0}$("#fx2").hidden=false})};
   $("#fx2").onclick=()=>{buzz();if(r===-1){r=0;$("#fs").textContent=0}q()};q()}};
 
-const POP={title:"Firework pop",start(){
+const POP={ico:"🎆",img:"",title:"Firework pop",start(){
   gbody.classList.add("fullg");
   gbody.innerHTML=`<canvas id="popc"></canvas><div class="gpills"><span class="gp" id="pm">⏱ 30</span><span class="gp" id="psc">⭐ 0 · Best ${best("pop")}</span></div>
    <div class="gcenter" id="pend" style="display:none"></div><button class="g-btn gover" id="pg" hidden>Play again</button>`;
@@ -1199,70 +1274,8 @@ const POP={title:"Firework pop",start(){
   const go=()=>{size();score=0;$("#psc").textContent=`⭐ 0 · Best ${best("pop")}`;$("#pend").style.display="none";it=[];bits=[];run=true;tEnd=performance.now()+30000;nextR=0;$("#pg").hidden=true};
   $("#pg").onclick=()=>{buzz();go()};
   requestAnimationFrame(()=>{go();graf=requestAnimationFrame(loop)})}};
-const CHESS={title:"Chess vs the castle",start(){
-  const GL={k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"},VAL={p:100,n:300,b:320,r:500,q:900,k:0};
-  const isW=c=>c>="A"&&c<="Z",sideOf=c=>c==="."?null:(isW(c)?"w":"b"),opp=s=>s==="w"?"b":"w";
-  let B,turn,sel,targets,cast,over,last;
-  const reset=()=>{B="rnbqkbnrpppppppp................................PPPPPPPPRNBQKBNR".split("");turn="w";sel=-1;targets=[];cast={K:1,Q:1,k:1,q:1};over=false;last=null};
-  function attacked(B,sq,by){const r=sq>>3,f=sq&7,at=(rr,ff)=>rr>=0&&rr<8&&ff>=0&&ff<8?B[rr*8+ff]:null,me=c=>c&&c!=="."&&sideOf(c)===by;
-    const pr=r+(by==="w"?1:-1);for(const df of[-1,1]){const c=at(pr,f+df);if(c===(by==="w"?"P":"p"))return true}
-    for(const[dr,df]of[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]]){const c=at(r+dr,f+df);if(me(c)&&c.toLowerCase()==="n")return true}
-    for(let dr=-1;dr<=1;dr++)for(let df=-1;df<=1;df++){if(!dr&&!df)continue;const c=at(r+dr,f+df);if(me(c)&&c.toLowerCase()==="k")return true}
-    for(const[dr,df,ok]of[[1,0,"rq"],[-1,0,"rq"],[0,1,"rq"],[0,-1,"rq"],[1,1,"bq"],[1,-1,"bq"],[-1,1,"bq"],[-1,-1,"bq"]]){let rr=r+dr,ff=f+df;
-      while(rr>=0&&rr<8&&ff>=0&&ff<8){const c=B[rr*8+ff];if(c!=="."){if(sideOf(c)===by&&ok.includes(c.toLowerCase()))return true;break}rr+=dr;ff+=df}}
-    return false}
-  const inCheck=(B,s)=>attacked(B,B.indexOf(s==="w"?"K":"k"),opp(s));
-  function pseudo(B,s,cast){const M=[];
-    for(let i=0;i<64;i++){const c=B[i];if(c==="."||sideOf(c)!==s)continue;const r=i>>3,f=i&7,t=c.toLowerCase();
-      const add=(rr,ff,capOnly,noCap)=>{if(rr<0||rr>7||ff<0||ff>7)return false;const j=rr*8+ff,d=B[j];
-        if(d==="."){if(!capOnly)M.push({f:i,t:j});return true}if(sideOf(d)!==s&&!noCap)M.push({f:i,t:j});return false};
-      if(t==="p"){const dir=s==="w"?-1:1,start=s==="w"?6:1;
-        if(add(r+dir,f,false,true)&&r===start)add(r+2*dir,f,false,true);
-        for(const df of[-1,1]){const rr=r+dir,ff=f+df;if(ff>=0&&ff<8&&rr>=0&&rr<8){const d=B[rr*8+ff];if(d!=="."&&sideOf(d)!==s)M.push({f:i,t:rr*8+ff})}}}
-      else if(t==="n"){for(const[dr,df]of[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]])add(r+dr,f+df)}
-      else if(t==="k"){for(let dr=-1;dr<=1;dr++)for(let df=-1;df<=1;df++)if(dr||df)add(r+dr,f+df);
-        const home=s==="w"?60:4,K=s==="w"?"K":"k",Q=s==="w"?"Q":"q",o=opp(s);
-        if(i===home&&!attacked(B,i,o)){
-          if(cast[K]&&B[i+1]==="."&&B[i+2]==="."&&!attacked(B,i+1,o)&&!attacked(B,i+2,o))M.push({f:i,t:i+2});
-          if(cast[Q]&&B[i-1]==="."&&B[i-2]==="."&&B[i-3]==="."&&!attacked(B,i-1,o)&&!attacked(B,i-2,o))M.push({f:i,t:i-2})}}
-      else{const dirs=t==="r"?[[1,0],[-1,0],[0,1],[0,-1]]:t==="b"?[[1,1],[1,-1],[-1,1],[-1,-1]]:[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
-        for(const[dr,df]of dirs){let rr=r+dr,ff=f+df;while(add(rr,ff)){rr+=dr;ff+=df}}}}
-    return M}
-  function make(B,m){const N=B.slice(),c=N[m.f];N[m.t]=c;N[m.f]=".";
-    if(c.toLowerCase()==="p"&&(m.t<8||m.t>55))N[m.t]=isW(c)?"Q":"q";
-    if(c.toLowerCase()==="k"&&Math.abs(m.t-m.f)===2){if(m.t>m.f){N[m.f+1]=N[m.f+3];N[m.f+3]="."}else{N[m.f-1]=N[m.f-4];N[m.f-4]="."}}
-    return N}
-  const legal=(B,s,cast)=>pseudo(B,s,cast).filter(m=>!inCheck(make(B,m),s));
-  function evalB(B){let v=0;for(let i=0;i<64;i++){const c=B[i];if(c===".")continue;const t=c.toLowerCase(),r=i>>3,f=i&7;
-      let x=VAL[t]+((t==="n"||t==="b")?(6-Math.abs(3.5-r)-Math.abs(3.5-f))*4:0)+(t==="p"?(isW(c)?6-r:r-1)*6:0);v+=isW(c)?-x:x}return v}
-  function search(B,s,d,a,b){const ms=legal(B,s,cast);
-    if(!ms.length)return inCheck(B,s)?(s==="b"?-99999:99999):0;
-    if(d===0)return evalB(B);
-    if(s==="b"){let best=-1e9;for(const m of ms){best=Math.max(best,search(make(B,m),"w",d-1,a,b));a=Math.max(a,best);if(a>=b)break}return best}
-    let best=1e9;for(const m of ms){best=Math.min(best,search(make(B,m),"b",d-1,a,b));b=Math.min(b,best);if(a>=b)break}return best}
-  function aiMove(){const ms=shuffle(legal(B,"b",cast));let best=-1e9,pick=ms[0];
-    for(const m of ms){const v=search(make(B,m),"w",2,-1e9,1e9)+Math.random()*12;if(v>best){best=v;pick=m}}return pick}
-  function updCast(m){const c=B[m.f];if(c==="K"){cast.K=cast.Q=0}if(c==="k"){cast.k=cast.q=0}
-    [[63,"K"],[56,"Q"],[7,"k"],[0,"q"]].forEach(([sq,k])=>{if(m.f===sq||m.t===sq)cast[k]=0})}
-  function doMove(m){updCast(m);const cap=B[m.t]!==".";B=make(B,m);last=m;turn=opp(turn);tone(cap?330:520,.12,"triangle",.18);buzz(cap?20:8);
-    const ms=legal(B,turn,cast),chk=inCheck(B,turn);
-    if(!ms.length){over=true;if(chk){if(turn==="b"){msg("Checkmate — you win! 🎉");sparkle();if(!calm)boom(innerWidth/2,innerHeight*.5);setBest("chess",best("chess")+1)}else{msg("Checkmate — the castle wins this time.");lose()}}else msg("Stalemate — it's a draw.");}
-    else msg(turn==="w"?(chk?"Check! Protect your king.":"Your move — you're white."):"The castle is thinking…");
-    draw();if(!over&&turn==="b")later(()=>doMove(aiMove()),380)}
-  const msg=t=>{$("#chm").textContent=t};
-  function draw(){$("#cb").innerHTML=B.map((c,i)=>{const r=i>>3,f=i&7,dark=(r+f)%2===1;
-    const cls=[dark?"dk":"lt",i===sel?"sel":"",targets.includes(i)?"tg":"",last&&(i===last.f||i===last.t)?"lm":""].join(" ");
-    return `<button class="${cls}" data-i="${i}">${c==="."?"":`<span class="${isW(c)?"pw":"pb"}">${GL[c.toLowerCase()]}&#xFE0E;</span>`}</button>`}).join("")}
-  gbody.innerHTML=`<p class="g-msg" id="chm">Your move — you're white.</p><div class="cb" id="cb"></div>
-   <div class="g-score">Wins against the castle <b>${best("chess")}</b></div><button class="g-btn" id="chr">New game</button>`;
-  reset();draw();
-  $("#cb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||over||turn!=="w")return;const i=+b.dataset.i;
-    if(targets.includes(i)){const m={f:sel,t:i};sel=-1;targets=[];doMove(m);return}
-    if(B[i]!=="."&&isW(B[i])){sel=i;targets=legal(B,"w",cast).filter(m=>m.f===i).map(m=>m.t);buzz(6)}else{sel=-1;targets=[]}
-    draw()});
-  $("#chr").onclick=()=>{buzz();reset();msg("Your move — you're white.");draw()}}};
-
-const BRICKS={title:"Castle breaker",start(){
+const CHESS={ico:"♟️",img:"",title:"Wild chess",start(){gbody.className="g-body fullg";gbody.innerHTML='<iframe class="gchess" src="chess.html#disney" title="Wild chess"></iframe>'}};
+const BRICKS={ico:"🧱",img:"",title:"Castle breaker",start(){
   gbody.classList.add("fullg");
   gbody.innerHTML=`<canvas id="brc"></canvas><div class="gpills"><div class="gpl"><span class="gp" id="bsc">⭐ 0</span><span class="gp" id="blv">❤️ 3</span><span class="gp" id="bl">Lv 1</span></div><button class="gp gpb" id="bsp">⚡ 1×</button></div>
    <div class="gcenter" id="bm">Tap to launch!</div><button class="g-btn gover" id="bg" hidden>Play again</button>`;
@@ -1318,7 +1331,7 @@ const BRICKS={title:"Castle breaker",start(){
     graf=requestAnimationFrame(loop)};
   $("#bg").onclick=()=>{buzz();newGame()};
   requestAnimationFrame(()=>{newGame();graf=requestAnimationFrame(loop)})}};
-const SHARK={title:"Hungry shark",start(){
+const SHARK={ico:"🦈",img:"",title:"Hungry shark",start(){
   gbody.classList.add("fullg");
   gbody.innerHTML=`<canvas id="shc" style="background:linear-gradient(#2ec4ea,#0b5ca8 55%,#062a63);touch-action:none"></canvas><div class="gpills"><div class="gpl"><span class="gp" id="shs">🐟 0</span><span class="gp" id="shl">❤️❤️❤️</span></div><span class="gp" id="shb">Best ${best("shark")}</span></div>
    <div class="gcenter" id="shm">Drag the shark to eat the fish!<br><span style="font-size:17px">Watch out for 🪼 ⚓ 🥾 and the sea monsters!<br>Eat fish to grow, then eat the monsters 😋 · 🌟 makes you giant</span></div><button class="g-btn gover" id="shg" hidden>Play again</button>`;
@@ -1407,7 +1420,10 @@ const SHARK={title:"Hungry shark",start(){
   $("#shg").onclick=()=>{buzz();touched=true;$("#shm").style.display="none";go()};
   requestAnimationFrame(()=>{go();graf=requestAnimationFrame(loop)})}};
 const GAMES=[SIMON,MEMORY,WHO,TALL,FIRST,POP,CHESS,BRICKS,SHARK];
-function gplay(g){gclear();gcur=g;gbody.className="g-body";gttl.textContent=g.title;gbody.scrollTop=0;g.start()}
+const GGRAD=["linear-gradient(135deg,#ffd877,#ff7a1a)","linear-gradient(135deg,#8fd3ff,#3a5cf0)","linear-gradient(135deg,#a7f3d0,#10a99b)","linear-gradient(135deg,#ffb3d6,#ff4f9a)","linear-gradient(135deg,#d4b8ff,#8b3ffc)"];
+function gpicker(on){const p=$("#gpick");if(!on){p.hidden=true;return}gbox.style.setProperty("--gth",$(".g-top").offsetHeight+"px");
+  $("#gpk").innerHTML=GAMES.map((g,i)=>`<button data-gi="${i}" class="${g===gcur?"cur":""}"><span class="gi" style="--gg:${GGRAD[i%GGRAD.length]}">${g.img&&PH[g.img]?`<img src="${PH[g.img]}" alt=""><span class="ge">${g.ico}</span>`:g.ico}</span><b>${g.title}</b></button>`).join("");p.hidden=false;p.scrollTop=0}
+function gplay(g){gpicker(false);gclear();gcur=g;gbody.className="g-body";gttl.textContent=g.title;gbody.scrollTop=0;g.start()}
 function gnext(){if(!gbag.length){gbag=shuffle(GAMES);if(gbag[0]===gcur&&gbag.length>1)gbag.push(gbag.shift())}gplay(gbag.shift())}
 function fanfare(){const a=ac();if(!a)return;const t=a.currentTime+.02;[[392,0,.13],[392,.15,.13],[392,.3,.13],[523,.45,.4],[392,.9,.15],[523,1.07,.15]].forEach(([f,d,l])=>tone(f,l,"sawtooth",.06,t+d));
   [523,659,784,1047].forEach(f=>tone(f,.9,"triangle",.07,t+1.25))}
@@ -1429,8 +1445,10 @@ function openGames(){if(!gbox.hidden||gtOn)return;gtOn=true;buzz([15,40,15,40,30
   const o=document.createElement("div");o.className="gt";o.innerHTML="<b>GAME<br>TIME!</b>";document.body.appendChild(o);
   later(()=>{gbox.hidden=false;document.body.classList.add("g-open");gnext();goldSnow(true)},calm?0:900);
   setTimeout(()=>o.classList.add("out"),calm?200:1700);setTimeout(()=>{o.remove();gtOn=false},calm?600:2200)}
-function closeGames(){if(gbox.hidden)return;goldSnow(false);gclear();gbox.hidden=true;document.body.classList.remove("g-open");gbody.innerHTML=""}
+function closeGames(){if(gbox.hidden)return;gpicker(false);goldSnow(false);gclear();gbox.hidden=true;document.body.classList.remove("g-open");gbody.innerHTML=""}
 $("#g-x").onclick=()=>{buzz();closeGames()};
+$("#g-pick").onclick=()=>{buzz();gpicker($("#gpick").hidden)};
+$("#gpk").addEventListener("click",e=>{const b=e.target.closest("[data-gi]");if(!b)return;buzz();chime();gplay(GAMES[+b.dataset.gi])});
 $("#g-next").onclick=()=>{buzz();gnext()};
 
 // events
@@ -1465,6 +1483,7 @@ function slideTo(nd,dir,fromX){if(sliding)return;sliding=true;const W=innerWidth
   main.addEventListener("touchcancel",()=>{sx=null;main.style.transition="transform .25s ease-out";main.style.transform="translateX(0)"},{passive:true})}
 main.addEventListener("click",e=>{
   const pb=e.target.closest("[data-play]"); if(pb){buzz();ac();openTour(pb.dataset.play);return}
+  const cx2=e.target.closest("[data-cancel]"); if(cx2){buzz(12);const n=cx2.dataset.cancel;if(cancelled[n]){delete cancelled[n];chime()}else{cancelled[n]=1;buzzer()}store.set("cancelRides",cancelled);render();return}
   const cd=e.target.closest("#cd"); if(cd){buzz(20);jet();if(!calm){gusts();setTimeout(flyover,700);setTimeout(faceFly,250);blowAway()}}
   const k=e.target.closest("[data-k]"); if(k){buzz();kids[k.dataset.k]=Math.max(30,Math.min(60,kids[k.dataset.k]+ +k.dataset.s));store.set("kids",kids);render()}
   const face=e.target.closest(".fm,.kid .ph"); if(face){buzz(12);const lbl=funny(face.dataset.p);if(lbl)popLabel(face,[...lbl.split(" ")[0]].join(""));if(face.matches(".kid .ph")){const ks=Object.keys(MOVES).filter(k=>k!==lastMove);lastMove=ks[Math.random()*ks.length|0];playMove(face.querySelector(".av img")||face.querySelector(".av"),lastMove)}
