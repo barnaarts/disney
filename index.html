@@ -397,6 +397,12 @@ body.g-open{overflow:hidden;overscroll-behavior:none}
 @keyframes pkt{50%{box-shadow:inset 0 0 0 4px var(--lc),0 0 18px 4px var(--lc)}}
 .pnf{position:fixed;z-index:95;pointer-events:none;font:700 26px var(--fd);transform:translate(-50%,0);animation:pnf 1s ease-out forwards;text-shadow:0 1px 3px rgba(0,0,0,.3)}
 @keyframes pnf{to{transform:translate(-50%,-90px) scale(1.4);opacity:0}}
+.g-body.pnrot{overflow:hidden;padding:0}
+.g-body.pnrot .pn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;position:absolute;left:50%;top:50%;width:var(--rh);height:var(--rw);transform:translate(-50%,-50%) rotate(90deg);padding:8px 12px}
+.g-body.pnrot .pn-kb{flex:1 1 auto;height:auto;min-height:120px;max-width:none}
+.g-body.pnrot .pn-msg,.g-body.pnrot .tmode{display:none}
+.g-body.pnrot .pn-strip{min-height:44px}
+.g-body.pnrot .pn-row{flex:none}
 #tour{position:fixed;inset:0;z-index:92;background:var(--bg);display:flex;flex-direction:column;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 #tour[hidden]{display:none}
 .tmapbox{position:relative;flex:1;min-height:0;overflow:hidden}
@@ -1550,8 +1556,8 @@ const PIANO={ico:"🎹",img:"",title:"Magic piano",start(){
   const modes=()=>wrap.querySelectorAll(".tmode button").forEach(x=>x.classList.toggle("on",x.dataset.pm===pm));
   const row=()=>{$("#pnr").innerHTML=pm==="song"?SONGS.map((s,i)=>`<button class="chip${i===si?" on":""}" data-si="${i}">${s[0]} ${s[1]}</button>`).join(""):SOUNDS.map(s=>`<button class="chip${s[0]===snd?" on":""}" data-snd="${s[0]}">${s[1]}</button>`).join("");
     const on=$("#pnr .on");if(on)on.scrollIntoView({block:"nearest",inline:"center"})};
-  const ctl=()=>{$("#pnc").innerHTML=pm==="song"?`<button class="g-btn pn-b" id="pnl">${listening?"⏹ Stop":"▶ Listen"}</button><button class="g-btn pn-b pn-alt" id="pnre">↻ Again</button><button class="g-btn pn-b pn-alt" id="pnsd" aria-label="Change sound">${SOUNDS.find(s=>s[0]===snd)[1].split(" ")[0]}</button>`
-    :`<button class="g-btn pn-b${recOn?" pn-rec":""}" id="pnrc">${recOn?"⏹ Stop":"⏺ Record"}</button><button class="g-btn pn-b pn-alt" id="pnpb"${rec.length&&!recOn?"":" disabled"}>▶ Play back</button>`};
+  const ctl=()=>{$("#pnc").innerHTML=pm==="song"?`<button class="g-btn pn-b" id="pnl">${listening?"⏹ Stop":"▶ Listen"}</button><button class="g-btn pn-b pn-alt" id="pnre">↻ Again</button><button class="g-btn pn-b pn-alt" id="pnsd" aria-label="Change sound">${SOUNDS.find(s=>s[0]===snd)[1].split(" ")[0]}</button><button class="g-btn pn-b pn-alt" id="pnro" aria-label="Rotate keyboard">🔄</button>`
+    :`<button class="g-btn pn-b${recOn?" pn-rec":""}" id="pnrc">${recOn?"⏹ Stop":"⏺ Record"}</button><button class="g-btn pn-b pn-alt" id="pnpb"${rec.length&&!recOn?"":" disabled"}>▶ Play back</button><button class="g-btn pn-b pn-alt" id="pnro" aria-label="Rotate keyboard">🔄</button>`};
   const strip=()=>{$("#pnst").innerHTML=pm!=="song"?"":seq.slice(idx,idx+9).map((x,i)=>`<span class="pnn${i===0?" cur":""}" style="--lc:${LC[x[0][0]]}">${x[0][0]}</span>`).join("")};
   const target=()=>{kb.querySelectorAll(".tgt").forEach(k=>k.classList.remove("tgt"));if(pm==="song"&&!listening&&seq[idx])keyEl(seq[idx][0]).classList.add("tgt")};
   const flash=(k,ms)=>{k.classList.add(ms?"lit":"dn");setTimeout(()=>k.classList.remove("lit","dn"),ms||160)};
@@ -1573,6 +1579,7 @@ const PIANO={ico:"🎹",img:"",title:"Magic piano",start(){
     if(b.dataset.si){si=+b.dataset.si;store.set("pnsi",si);row();load();return}
     if(b.dataset.snd){snd=b.dataset.snd;store.set("pnsnd",snd);row();voice("C4",.4);return}
     if(b.id==="pnl")listen();
+    else if(b.id==="pnro"){rot=!rot;store.set("pnrot",rot);applyRot()}
     else if(b.id==="pnre")load();
     else if(b.id==="pnsd"){const i=SOUNDS.findIndex(s=>s[0]===snd);snd=SOUNDS[(i+1)%SOUNDS.length][0];store.set("pnsnd",snd);ctl();voice("C4",.4)}
     else if(b.id==="pnrc"){recOn=!recOn;if(recOn){stopListen();rec=[];recT=performance.now();msg("Recording… play something! 🎙️")}else msg(rec.length?`Recorded ${rec.length} notes. Tap ▶ Play back.`:"Nothing recorded yet.");ctl()}
@@ -1582,7 +1589,10 @@ const PIANO={ico:"🎹",img:"",title:"Magic piano",start(){
   kb.addEventListener("pointermove",e=>{if(!act.has(e.pointerId))return;const k=keyAt(e.clientX,e.clientY);if(k&&k!==act.get(e.pointerId)){act.set(e.pointerId,k);press(k)}});
   ["pointerup","pointercancel"].forEach(t=>kb.addEventListener(t,e=>act.delete(e.pointerId)));
   kb.addEventListener("contextmenu",e=>e.preventDefault());
-  setMode(pm)}};
+  let rot=!!store.get("pnrot",false);
+  const applyRot=()=>{gbody.classList.toggle("pnrot",rot);if(rot){gbody.style.setProperty("--rw",gbody.clientWidth+"px");gbody.style.setProperty("--rh",gbody.clientHeight+"px")}};
+  if(!gbody._pnr){gbody._pnr=1;addEventListener("resize",()=>{if(gbody.classList.contains("pnrot")){gbody.style.setProperty("--rw",gbody.clientWidth+"px");gbody.style.setProperty("--rh",gbody.clientHeight+"px")}})}
+  setMode(pm);requestAnimationFrame(applyRot)}};
 const GAMES=[SIMON,PIANO,MEMORY,WHO,TALL,FIRST,POP,CHESS,BRICKS,SHARK,TTT];
 const GGRAD=["linear-gradient(135deg,#ffd877,#ff7a1a)","linear-gradient(135deg,#8fd3ff,#3a5cf0)","linear-gradient(135deg,#a7f3d0,#10a99b)","linear-gradient(135deg,#ffb3d6,#ff4f9a)","linear-gradient(135deg,#d4b8ff,#8b3ffc)"];
 function gpicker(on){const p=$("#gpick");if(!on){p.hidden=true;return}gbox.style.setProperty("--gth",$(".g-top").offsetHeight+"px");
