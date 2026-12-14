@@ -1,6 +1,7 @@
 {
- "v": "2026-12-14g",
+ "v": "2026-12-14h",
  "notes": [
-  "Sharper menu: fixed the iPhone blur over the buttons at the top."
+  "Menu moved a little lower when it sticks, out of the iPhone's blur zone at the top.",
+  "The castle now runs up under the Dynamic Island."
  ]
 }
