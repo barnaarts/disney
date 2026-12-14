@@ -1753,11 +1753,13 @@ $("#snow2").innerHTML=flakes(60);
     if(taps>=FULL){puff(.16,.9,900);setTimeout(cover,350)}else if(c>=5)stamp(e.clientX,e.clientY,c-4);else puff(.06,.3,750)},{passive:true});
   const loop=()=>{g.clearRect(0,0,W,H);
     if(!calm&&!document.hidden){const lim=$("header").getBoundingClientRect().bottom;
+      // keep the buttons crisp: snow falls behind the tabs and day buttons, not over them
+      g.save();g.beginPath();g.rect(0,0,W,H);document.querySelectorAll("header .tab,header .day").forEach(el=>{const r=el.getBoundingClientRect();if(r.width)g.roundRect?g.roundRect(r.left-2,r.top-2,r.width+4,r.height+4,16):g.rect(r.left-2,r.top-2,r.width+4,r.height+4)});g.clip("evenodd");
       fl.forEach(f=>{f.ph+=.02;f.y+=f.vy;f.x+=Math.sin(f.ph)*f.sw;if(f.y>lim-2)f.m-=.08;
         if(f.m<=0||f.x<-10||f.x>W+10){Object.assign(f,mk(false));return}
         g.globalAlpha=.85*f.m;g.fillStyle="#fff";g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill()});
       rip.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.95;p.vy=p.vy*.95+.04;p.l--;g.globalAlpha=Math.min(1,p.l/30);g.fillStyle="#fff";g.strokeStyle="rgba(90,120,210,.55)";g.lineWidth=1;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill();g.stroke()});
-      rip=rip.filter(p=>p.l>0)}
+      rip=rip.filter(p=>p.l>0);g.restore()}
     requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 render();
 const sp=$("#splash");let gone=false;
