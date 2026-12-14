@@ -1,7 +1,6 @@
 {
- "v": "2026-12-14f",
+ "v": "2026-12-14g",
  "notes": [
-  "Snow now stays in the sky above the menu, so the buttons stay sharp.",
-  "Your version number is at the bottom of the Info tab."
+  "Sharper menu: fixed the iPhone blur over the buttons at the top."
  ]
 }

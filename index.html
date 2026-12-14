@@ -37,8 +37,11 @@ html,body{touch-action:pan-y pinch-zoom;overscroll-behavior:none}
   -webkit-backdrop-filter:sepia(.35) saturate(.8) brightness(.82);backdrop-filter:sepia(.35) saturate(.8) brightness(.82)}
 .dust::before{content:"";position:absolute;inset:-50% -100%;background-image:radial-gradient(rgba(235,215,175,.55) 1px,transparent 1.6px),radial-gradient(rgba(200,175,135,.45) 1px,transparent 1.8px);background-size:23px 19px,37px 31px;background-position:0 0,11px 7px;animation:dustdrift 1.4s linear infinite}
 @keyframes dustdrift{to{transform:translateX(30%) translateY(-3%)}}
-html{background:var(--deep);overscroll-behavior:none;overflow-x:clip;scroll-padding-top:170px}
-body{margin:0;min-height:100vh;background:var(--deep);color:var(--ink);font:16px/1.5 var(--fb);-webkit-font-smoothing:antialiased;overflow-x:clip}
+html{background:var(--deep);overscroll-behavior:none;overflow-x:clip}
+/* the page scrolls inside #scroller, not the whole window: on iOS 26 the window's own scrolling puts a soft blur under the status bar that smudged the menu */
+html,body{height:100%;overflow:hidden}
+#scroller{position:fixed;inset:0;overflow-y:auto;overflow-x:clip;overscroll-behavior:none;-webkit-overflow-scrolling:touch;scroll-padding-top:170px}
+body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.5 var(--fb);-webkit-font-smoothing:antialiased;overflow-x:clip}
 h1,h2,h3,.f{font-family:var(--fd)}
 button{font:inherit;color:inherit}
 #sbar{position:fixed;top:0;left:0;right:0;height:var(--sat);background:var(--deep);z-index:5}
@@ -477,6 +480,7 @@ body.g-open{overflow:hidden;overscroll-behavior:none}
   <div class="go">Tap to start the magic</div>
 </div></div>
 
+<div id="scroller">
 <div class="hero">
   <svg class="scene" id="scene" viewBox="0 -18 560 208" role="button" aria-label="Castle: tap for magic, double-tap for games">
     <g fill="#fff"><use href="#star" class="tw" x="40" y="30"/><use href="#star" class="tw" x="510" y="24" style="animation-delay:.6s"/><use href="#star" class="tw" x="470" y="90" style="animation-delay:1.2s"/><use href="#star" class="tw" x="90" y="100" style="animation-delay:1.8s"/><use href="#star" class="tw" x="300" y="14" style="animation-delay:.9s"/></g>
@@ -502,6 +506,7 @@ body.g-open{overflow:hidden;overscroll-behavior:none}
 </header>
 <div class="page"><nav class="ipills" id="ipills"></nav>
 <main id="main"></main></div>
+</div>
 
 <div class="fabs" id="fabs">
   <button class="fab" id="srchb" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span class="lbl">Search</span></button>
@@ -1028,7 +1033,7 @@ function infoView(){
   <p class="foot">Updated ${UPDATED} · all times are Orlando time · version ${APPV}</p>`;
 }
 // only scroll if the header is stuck (page already scrolled past the castle); never move the page otherwise
-function keepTop(){const h=$(".hero").offsetHeight;if(scrollY>h)scrollTo({top:h})}
+function keepTop(){const h=$(".hero").offsetHeight,sc=$("#scroller");if(sc.scrollTop>h)sc.scrollTop=h}
 function render(){
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.v===view));
   $("#days").style.display=view==="days"?"":"none";
@@ -1261,7 +1266,7 @@ $("#sq").addEventListener("input",search);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeSearch();closeGames()}});
 $("#sres").addEventListener("click",e=>{const b=e.target.closest(".sr");if(!b)return;buzz();const x=IDX[+b.dataset.n];closeSearch();
   if(x.k==="ev"){view="days";day=x.d;render();const el=document.getElementById(`ev-${x.d}-${x.i}`);if(el){el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.add("hit")}}
-  else{view=x.k;render();scrollTo({top:$(".hero").offsetHeight,behavior:"smooth"})}
+  else{view=x.k;render();$("#scroller").scrollTo({top:$(".hero").offsetHeight,behavior:"smooth"})}
   store.set("view",view);store.set("day",day)});
 
 // ---------- games (double-tap the castle) ----------
@@ -1724,8 +1729,8 @@ main.addEventListener("click",e=>{
 });
 main.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&e.target.dataset.t){e.preventDefault();e.target.click()}});
 $("#ipills").addEventListener("click",e=>{const b=e.target.closest(".ipill");if(!b)return;buzz();const el=document.getElementById("s-"+b.dataset.sec);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})});
-$("#totop").addEventListener("click",()=>{buzz();scrollTo({top:0,behavior:"smooth"})});
-addEventListener("scroll",()=>$("#fabs").classList.toggle("sc",scrollY>500),{passive:true});
+$("#totop").addEventListener("click",()=>{buzz();$("#scroller").scrollTo({top:0,behavior:"smooth"})});
+$("#scroller").addEventListener("scroll",()=>$("#fabs").classList.toggle("sc",$("#scroller").scrollTop>500),{passive:true});
 setInterval(()=>{if(view==="days"||view==="todo")render()},60000);
 
 const flakes=n=>Array.from({length:n},()=>{const sz=2+Math.random()*4;return `<i style="--x:${Math.random()*100}%;--s:${sz}px;--o:${.5+Math.random()*.5};--b:${sz>4.5?1:0}px;--d:${6+Math.random()*8}s;--dl:-${Math.random()*14}s;--dx:${(Math.random()*40-20).toFixed(0)}px"></i>`}).join("");
@@ -1777,7 +1782,7 @@ const installed=()=>{try{return navigator.standalone||matchMedia("(display-mode:
 const stepsHTML=()=>isIOS?`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Safari</b></span></li><li><span>Tap the <b>Share</b> button (square with an arrow ↑)</span></li><li><span>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b></span></li></ol>`
  :`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Chrome</b></span></li><li><span>Tap the <b>⋮</b> menu at the top right</span></li><li><span>Tap <b>Add to Home screen</b> or <b>Install app</b></span></li></ol>`;
 // updates: the app checks version.json when opened or brought back; a newer version shows what changed and reloads on tap
-const APPV="2026-12-14f",APPNOTES=["Snow now stays in the sky above the menu, so the buttons stay sharp.", "Your version number is at the bottom of the Info tab."];
+const APPV="2026-12-14g",APPNOTES=["Sharper menu: fixed the iPhone blur over the buttons at the top."];
 function showUpd(notes,ready){if(gtOn)return;$("#upd-h").textContent=ready?"Update ready":"What's new";$("#upd-s").textContent=ready?"Tap Update now to load the latest plan.":"The app was just updated.";
   $("#upd-l").innerHTML=(notes||[]).map(n=>`<li>${esc(n)}</li>`).join("");$("#upd-ok").textContent=ready?"Update now":"Got it";$("#upd-ok").dataset.ready=ready?1:"";$("#upd").hidden=false}
 let updBusy=false;function checkUpd(){if(updBusy||location.protocol!=="https:"||!navigator.onLine)return;updBusy=true;
