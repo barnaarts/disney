@@ -102,6 +102,12 @@ main{max-width:680px;margin:0 auto;padding:16px 14px 120px}
 .ev.now{outline:3px solid var(--gold);box-shadow:0 0 18px 4px rgba(255,197,61,.55)}
 .ev.past{opacity:.55}
 .ev.hit{animation:hit 2.4s ease 1}
+.ev>.evb{flex:1;min-width:0}
+.ev .ck{flex:none;align-self:center;width:34px;height:34px;border-radius:50%;border:2.5px solid var(--c);background:var(--card);color:transparent;font:800 16px/1 var(--fb);display:grid;place-items:center;cursor:pointer;padding:0}
+.ev.done{opacity:.55}.ev.done .title{text-decoration:line-through}.ev.done .ck{background:#10a99b;border-color:#10a99b;color:#fff}
+.ev .was{display:block;font-size:11px;font-weight:600;text-decoration:line-through;opacity:.6}
+.ev.moved .time{color:#1f9bea}.ev.tight .time{color:#e8336f}
+.ev .tightmsg{margin-top:4px;font-size:12.5px;font-weight:800;color:#e8336f}
 @keyframes hit{0%,100%{box-shadow:0 0 0 0 rgba(255,79,154,0)}25%{box-shadow:0 0 22px 8px rgba(255,79,154,.7)}}
 .time{flex:0 0 66px;font-family:var(--fd);font-weight:700;font-size:19px;line-height:1.1;color:var(--c);white-space:nowrap}
 .time small{display:block;font-size:12px;color:var(--muted);font-family:var(--fb);font-weight:800}
@@ -814,6 +820,27 @@ const todayId=()=>{const n=et();return n.date.startsWith("2026-12-")&&DAYS.some(
 
 let view="days", day=todayId()||"all", rideF=store.get("rideF","all");
 const kids=store.get("kids",{L:44,B:38}), done=store.get("done",{}), cancelled=store.get("cancelRides",{});
+// rides ticked off as we go: {"19-8": minute of the day it was ticked}
+const evDone=store.get("evDone",{});
+const TICK=new Set(["ride","split"]), FLEX=new Set(["ride","split","fun","rest"]);
+// fixed = can't move: reservations, shows, shuttles, travel. Non-reserved meals move with the rides
+const fixedEv=e=>!FLEX.has(e[4])&&!(e[4]==="food"&&!(e[5]||[]).includes("Reserved"));
+const hhmm=m=>{let h=Math.floor(m/60)%24;const ap=h<12?"AM":"PM";h=h%12||12;return `${h}:${String(m%60).padStart(2,"0")} ${ap}`};
+// after the last ride ticked today, slide the next movable events by how early/late we are, up to the next fixed event
+function replan(d){
+  const out=d.ev.map(()=>null);let L=-1;
+  d.ev.forEach((e,i)=>{if(evDone[d.id+"-"+i]!=null)L=i});
+  if(L<0||todayId()!==d.id)return{out,shift:0};
+  let shift=null;
+  for(let i=L+1;i<d.ev.length;i++){const e=d.ev[i];
+    if(evDone[d.id+"-"+i]!=null)continue;
+    if(fixedEv(e))break;
+    if(shift===null)shift=evDone[d.id+"-"+L]-toMin(e[0]);
+    if(Math.abs(shift)<5)break;
+    let a=null;for(let j=i+1;j<d.ev.length;j++)if(fixedEv(d.ev[j])){a=d.ev[j];break}
+    const t=Math.round((toMin(e[0])+shift)/5)*5;
+    out[i]={t,tight:!!a&&t>=toMin(a[0])-10,before:a}}
+  return{out,shift:shift||0}}
 
 function av(k){const p=PEOPLE[k];return PH[k]?`<span class="av" style="--a:${p[1]}"><img src="${PH[k]}" alt="${p[0]}" loading="lazy"></span>`:`<span class="av" style="--a:${p[1]}" title="${p[0]}">${p[0][0]}</span>`}
 const code=k=>CODES[k]?`<span class="code">${CODES[k]}</span>`:"In the booking email";
@@ -836,14 +863,19 @@ function countdown(){
 }
 function oneDay(d,anim){
   const n=et(), isToday=todayId()===d.id;
-  let nowI=-1; if(isToday) d.ev.forEach((e,i)=>{if(toMin(e[0])<=n.min) nowI=i});
+  const rp=replan(d),adj=rp.out,tm=i=>adj[i]?adj[i].t:toMin(d.ev[i][0]),isD=i=>evDone[d.id+"-"+i]!=null;
+  let nowI=-1; if(isToday) d.ev.forEach((e,i)=>{if(tm(i)<=n.min&&!isD(i)) nowI=i});
+  let lastD=-1; d.ev.forEach((e,i)=>{if(isD(i))lastD=i}); if(isToday&&lastD>nowI) nowI=-1;
   const lk=BYNAME[d.lead];
   let h=`<div class="dh${anim?" rise":""}" id="day-${d.id}" style="--dc:${d.col}"><small>${d.dow} ${d.id} Dec · ${d.kind}</small><h2>${d.title}</h2><div class="meta">${ROUTES[d.id]?`<button class="playbtn" data-play="${d.id}">▶ Play day</button>`:""}<span class="pill np">Orlando time</span></div></div>`;
   if(d.note) h+=`<div class="note">${d.note}</div>`;
-  if(isToday&&d.ev[nowI+1]){const nx=d.ev[nowI+1];h+=`<div class="nextup"><div><small>Next up</small><b>${nx[2]}</b></div><b class="f">${nx[1]}</b></div>`}
+  if(isToday&&rp.shift){const late=rp.shift>0,m=Math.abs(Math.round(rp.shift/5)*5);h+=`<div class="note"><b>${late?`Running ${m} min late`:`${m} min ahead of plan`}.</b> Times below in blue have moved; reservations, shows and shuttles stay put.${adj.some(x=>x&&x.tight)?" Anything in red no longer fits: skip it or save it for later.":""}</div>`}
+  if(isToday){let ni=-1;for(let i=Math.max(nowI,lastD)+1;i<d.ev.length;i++)if(!isD(i)){ni=i;break}
+    if(ni>=0){const nx=d.ev[ni];h+=`<div class="nextup"><div><small>Next up</small><b>${nx[2]}</b></div><b class="f">${adj[ni]?hhmm(adj[ni].t):nx[1]}</b></div>`}}
   if(d.tbd) h+=`<div class="empty"><h3>Jason is planning this one</h3><div class="sub">Universal Park-to-Park + Epic Universe tickets and meals are booked. Rides coming soon.</div><div class="rl" style="max-width:340px;margin:12px auto 0">${rideLinks(d.id==="22"?"epic":"usf").slice(16,-6)}</div><div class="sub" style="margin-top:6px">↑ to ${d.id==="22"?"Epic Universe":"Universal"} · ↓ back to the hotel</div><div class="rl" style="max-width:340px;margin:6px auto 0">${rideLinks("hotel").slice(16,-6)}</div></div>`;
-  h+=d.ev.map((e,i)=>{const cls=isToday?(i===nowI?" now":i<nowI?" past":""):"";const tg=(e[5]||[]).map(tag).join("")+(i===nowI&&isToday?`<span class="tag live">Now</span>`:"");
-    return `<div class="ev${anim?" rise":""}${cls}" id="ev-${d.id}-${i}" style="--c:${COL[e[4]]};--d:${Math.min(i,10)*40}ms"><div class="time${/\d/.test(e[1])?"":" tx"}">${e[1].replace(/ (AM|PM)/,"<small>$1</small>")}</div><div><div class="title">${e[2]}</div>${e[3]?`<div class="sub">${e[3]}</div>`:""}${tg?`<div class="tags">${tg}</div>`:""}${RIDEEV[d.id+"-"+i]?rideLinks(RIDEEV[d.id+"-"+i]):""}</div></div>`}).join("");
+  h+=d.ev.map((e,i)=>{const dn=isD(i),a=adj[i];const cls=(dn?" done":"")+(a?(a.tight?" tight":" moved"):"")+(isToday&&!dn?(i===nowI?" now":i<nowI?" past":""):"");const tg=(e[5]||[]).map(tag).join("")+(i===nowI&&isToday&&!dn?`<span class="tag live">Now</span>`:"");
+    const tl=a?`${hhmm(a.t).replace(/ (AM|PM)/,"<small>$1</small>")}<span class="was">${e[1]}</span>`:e[1].replace(/ (AM|PM)/,"<small>$1</small>");
+    return `<div class="ev${anim?" rise":""}${cls}" id="ev-${d.id}-${i}" style="--c:${COL[e[4]]};--d:${Math.min(i,10)*40}ms"><div class="time${/\d/.test(e[1])||a?"":" tx"}">${tl}</div><div class="evb"><div class="title">${e[2]}</div>${e[3]?`<div class="sub">${e[3]}</div>`:""}${a&&a.tight?`<div class="tightmsg">No time before ${a.before[2].replace(/^.*· /,"")} (${a.before[1]}): skip or do later</div>`:""}${tg?`<div class="tags">${tg}</div>`:""}${RIDEEV[d.id+"-"+i]?rideLinks(RIDEEV[d.id+"-"+i]):""}</div>${TICK.has(e[4])?`<button class="ck" data-evd="${d.id}-${i}" aria-label="${dn?"Mark not done":"Mark done"}: ${esc(e[2])}">✓</button>`:""}</div>`}).join("");
   return h;
 }
 function dayView(){
@@ -1663,6 +1695,7 @@ function slideTo(nd,dir,fromX){if(sliding)return;sliding=true;const W=innerWidth
   main.addEventListener("touchcancel",()=>{sx=null;main.style.transition="transform .25s ease-out";main.style.transform="translateX(0)"},{passive:true})}
 main.addEventListener("click",e=>{
   const pb=e.target.closest("[data-play]"); if(pb){buzz();ac();openTour(pb.dataset.play);return}
+  const ed=e.target.closest("[data-evd]"); if(ed){buzz(12);const k=ed.dataset.evd;if(evDone[k]!=null)delete evDone[k];else{evDone[k]=et().min;chime()}store.set("evDone",evDone);render();return}
   const cx2=e.target.closest("[data-cancel]"); if(cx2){buzz(12);const n=cx2.dataset.cancel;if(cancelled[n]){delete cancelled[n];chime()}else{cancelled[n]=1;buzzer()}store.set("cancelRides",cancelled);render();return}
   const cd=e.target.closest("#cd"); if(cd){buzz(20);jet();if(!calm){gusts();setTimeout(flyover,700);setTimeout(faceFly,250);blowAway()}}
   const k=e.target.closest("[data-k]"); if(k){buzz();kids[k.dataset.k]=Math.max(30,Math.min(60,kids[k.dataset.k]+ +k.dataset.s));store.set("kids",kids);render()}
