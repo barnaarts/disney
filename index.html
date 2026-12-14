@@ -265,7 +265,6 @@ canvas#drift{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none
 canvas#drift.full{pointer-events:auto}
 canvas#drift.clear{transform:translate(var(--sx,0),var(--sy,105vh));opacity:0}
 canvas#drift.melt{opacity:0;transition:opacity .9s}
-canvas#hsnow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 header>.tabs,header>.days{position:relative;z-index:1}
 /* solid buttons so the snow behind them never shows through the labels */
 header .tab:not(.on){background-color:var(--deep)}
@@ -491,7 +490,6 @@ body.g-open{overflow:hidden;overscroll-behavior:none}
   <h1>Disney Xmas'26</h1>
 </div>
 <header>
-  <canvas id="hsnow" aria-hidden="true"></canvas>
   <div class="tabs" id="tabs">
     <button class="tab on" data-v="days">Days</button>
     <button class="tab" data-v="shows">Shows</button>
@@ -1027,7 +1025,7 @@ function infoView(){
   <a class="sos" href="tel:911">Call 911 — emergency</a>
   <h2 class="sec" id="s-know">Good to know</h2>
   <div class="card">Albert eats vegan — tell every restaurant. Bring ponchos for Tiana's, ear defenders for Fantasmic!, and a change of clothes for the kids.</div>
-  <p class="foot">Updated ${UPDATED} · all times are Orlando time</p>`;
+  <p class="foot">Updated ${UPDATED} · all times are Orlando time · version ${APPV}</p>`;
 }
 // only scroll if the header is stuck (page already scrolled past the castle); never move the page otherwise
 function keepTop(){const h=$(".hero").offsetHeight;if(scrollY>h)scrollTo({top:h})}
@@ -1734,11 +1732,7 @@ const flakes=n=>Array.from({length:n},()=>{const sz=2+Math.random()*4;return `<i
 $("#snow2").innerHTML=flakes(60);
 // falling snow: drifts down over the blue sky and header, melts where the light page begins
 {const c=$("#snowc"),g=c.getContext("2d"),dpr=Math.min(2,devicePixelRatio||1);let W,H,fl=[],rip=[];
-  // falling flakes live on a canvas inside the header, behind the buttons, so they never sit on top of them
-  const hc=$("#hsnow"),hg=hc.getContext("2d"),hdpr=Math.min(3,devicePixelRatio||1);let HW=0,HH=0;
-  const size=()=>{W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);
-    const hh=$("header");HW=hh.clientWidth;HH=hh.clientHeight;hc.width=HW*hdpr;hc.height=HH*hdpr;hg.setTransform(hdpr,0,0,hdpr,0,0)};size();addEventListener("resize",size);
-  try{new ResizeObserver(size).observe($("header"))}catch(e){}
+  const size=()=>{W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0)};size();addEventListener("resize",size);
   const mk=top=>({x:Math.random()*W,y:top?Math.random()*H*.5:-6,r:1+Math.random()*2.6,vy:.35+Math.random()*.9,ph:Math.random()*6,sw:.3+Math.random()*.7,m:1});
   for(let i=0;i<70;i++)fl.push(mk(true));
   // each tap on empty space throws a bigger burst and leaves more snow stuck to the screen, until it is all white; shake the phone to clear
@@ -1769,11 +1763,10 @@ $("#snow2").innerHTML=flakes(60);
     cells[cx0+","+cy0]=(cells[cx0+","+cy0]||0)+1;c++;
     if(taps>=FULL){puff(.16,.9,900);setTimeout(cover,350)}else if(c>=5)stamp(e.clientX,e.clientY,c-4);else puff(.06,.3,750)},{passive:true});
   const loop=()=>{g.clearRect(0,0,W,H);
-    if(!calm&&!document.hidden){const lim=$("header").getBoundingClientRect().bottom;
-      const hr=$("header").getBoundingClientRect();hg.clearRect(0,0,HW,HH);
-      fl.forEach(f=>{f.ph+=.02;f.y+=f.vy;f.x+=Math.sin(f.ph)*f.sw;if(f.y>lim-2)f.m-=.08;
+    if(!calm&&!document.hidden){const lim=$("header").getBoundingClientRect().top; // snow stays in the sky above the menu, never over the buttons
+      fl.forEach(f=>{f.ph+=.02;f.y+=f.vy;f.x+=Math.sin(f.ph)*f.sw;if(f.y>lim-14)f.m-=.08;
         if(f.m<=0||f.x<-10||f.x>W+10){Object.assign(f,mk(false));return}
-        hg.globalAlpha=.85*f.m;hg.fillStyle="#fff";hg.beginPath();hg.arc(f.x-hr.left,f.y-hr.top,f.r,0,7);hg.fill()});
+        if(f.y<lim){g.globalAlpha=.85*f.m;g.fillStyle="#fff";g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill()}});
       rip.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.95;p.vy=p.vy*.95+.04;p.l--;g.globalAlpha=Math.min(1,p.l/30);g.fillStyle="#fff";g.strokeStyle="rgba(90,120,210,.55)";g.lineWidth=1;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill();g.stroke()});
       rip=rip.filter(p=>p.l>0)}
     requestAnimationFrame(loop)};requestAnimationFrame(loop)}
@@ -1784,7 +1777,7 @@ const installed=()=>{try{return navigator.standalone||matchMedia("(display-mode:
 const stepsHTML=()=>isIOS?`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Safari</b></span></li><li><span>Tap the <b>Share</b> button (square with an arrow ↑)</span></li><li><span>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b></span></li></ol>`
  :`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Chrome</b></span></li><li><span>Tap the <b>⋮</b> menu at the top right</span></li><li><span>Tap <b>Add to Home screen</b> or <b>Install app</b></span></li></ol>`;
 // updates: the app checks version.json when opened or brought back; a newer version shows what changed and reloads on tap
-const APPV="2026-12-14e",APPNOTES=["Tick off rides as you go: tap the circle and the rest of the day re-times itself.", "Sat 19: Cinderella breakfast cancelled. Breakfast at the hotel, then Early Entry at 8:30.", "Fri 18 at Epcot: Test Track, Soarin' and Ratatouille added.", "Sat 19: TRON (Bowie goes to Buzz Lightyear with Nonna) and Jungle Cruise added.", "Sharper buttons: the snow now falls behind them."];
+const APPV="2026-12-14f",APPNOTES=["Snow now stays in the sky above the menu, so the buttons stay sharp.", "Your version number is at the bottom of the Info tab."];
 function showUpd(notes,ready){if(gtOn)return;$("#upd-h").textContent=ready?"Update ready":"What's new";$("#upd-s").textContent=ready?"Tap Update now to load the latest plan.":"The app was just updated.";
   $("#upd-l").innerHTML=(notes||[]).map(n=>`<li>${esc(n)}</li>`).join("");$("#upd-ok").textContent=ready?"Update now":"Got it";$("#upd-ok").dataset.ready=ready?1:"";$("#upd").hidden=false}
 let updBusy=false;function checkUpd(){if(updBusy||location.protocol!=="https:"||!navigator.onLine)return;updBusy=true;
