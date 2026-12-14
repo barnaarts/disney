@@ -40,16 +40,16 @@ html,body{touch-action:pan-y pinch-zoom;overscroll-behavior:none}
 html{background:var(--deep);overscroll-behavior:none;overflow-x:clip}
 /* the page scrolls inside #scroller, not the whole window: on iOS 26 the window's own scrolling puts a soft blur under the status bar that smudged the menu */
 html,body{height:100%;overflow:hidden}
-#scroller{position:fixed;inset:0;overflow-y:auto;overflow-x:clip;overscroll-behavior:none;-webkit-overflow-scrolling:touch;scroll-padding-top:225px}
+#scroller{position:fixed;inset:0;overflow-y:auto;overflow-x:clip;overscroll-behavior:none;-webkit-overflow-scrolling:touch;scroll-padding-top:170px}
 body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.5 var(--fb);-webkit-font-smoothing:antialiased;overflow-x:clip}
 h1,h2,h3,.f{font-family:var(--fd)}
 button{font:inherit;color:inherit}
 #sbar{display:none}
 /* iOS 26 blurs a band under the status bar (about 50pt below the island). The menu sticks just below that band;
    once it sticks, a plain blue strip fills the band above it, so the blur has nothing to smudge. At the top of the page the castle runs up under the island. */
-:root{--blurband:52px;--stick:calc(var(--sat) + var(--blurband))}
-header::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:var(--stick);background:var(--deep);opacity:0;pointer-events:none}
-header.stuck::before{opacity:1}
+:root{--stick:var(--sat)}
+/* blue strip above the stuck menu grows only as the castle scrolls away, so the castle slides under the island instead of being cut off */
+header::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:var(--bandh,0px);background:var(--deep);pointer-events:none}
 /* splash */
 #splash{position:fixed;inset:0;z-index:100;background:#1a2c95 radial-gradient(circle at 50% 42%,#3a5cf0,#1a2c95 70%);display:grid;place-items:center;transition:opacity .7s ease;cursor:pointer}
 #splash.out{opacity:0;pointer-events:none}
@@ -1736,8 +1736,9 @@ main.addEventListener("click",e=>{
 main.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&e.target.dataset.t){e.preventDefault();e.target.click()}});
 $("#ipills").addEventListener("click",e=>{const b=e.target.closest(".ipill");if(!b)return;buzz();const el=document.getElementById("s-"+b.dataset.sec);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})});
 $("#totop").addEventListener("click",()=>{buzz();$("#scroller").scrollTo({top:0,behavior:"smooth"})});
-const onScroll=()=>{const sc=$("#scroller");$("#fabs").classList.toggle("sc",sc.scrollTop>500);$("header").classList.toggle("stuck",sc.scrollTop>=stickAt()-1)};
-$("#scroller").addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll);
+const onScroll=()=>{const sc=$("#scroller");$("#fabs").classList.toggle("sc",sc.scrollTop>500);const hd=$("header");hd.classList.toggle("stuck",sc.scrollTop>=stickAt()-1);
+  hd.style.setProperty("--bandh",Math.max(0,parseFloat(getComputedStyle(hd).top)-$(".hero").getBoundingClientRect().bottom)+"px")};
+$("#scroller").addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll);setTimeout(onScroll,0);
 setInterval(()=>{if(view==="days"||view==="todo")render()},60000);
 
 const flakes=n=>Array.from({length:n},()=>{const sz=2+Math.random()*4;return `<i style="--x:${Math.random()*100}%;--s:${sz}px;--o:${.5+Math.random()*.5};--b:${sz>4.5?1:0}px;--d:${6+Math.random()*8}s;--dl:-${Math.random()*14}s;--dx:${(Math.random()*40-20).toFixed(0)}px"></i>`}).join("");
@@ -1775,7 +1776,7 @@ $("#snow2").innerHTML=flakes(60);
     cells[cx0+","+cy0]=(cells[cx0+","+cy0]||0)+1;c++;
     if(taps>=FULL){puff(.16,.9,900);setTimeout(cover,350)}else if(c>=5)stamp(e.clientX,e.clientY,c-4);else puff(.06,.3,750)},{passive:true});
   const loop=()=>{g.clearRect(0,0,W,H);
-    if(!calm&&!document.hidden){const hd=$("header"),lim=hd.classList.contains("stuck")?-20:hd.getBoundingClientRect().top; // snow stays in the sky above the menu, never over the buttons
+    if(!calm&&!document.hidden){const hd=$("header"),lim=Math.min($(".hero").getBoundingClientRect().bottom,hd.getBoundingClientRect().top); // snow stays in the sky above the menu, never over the buttons
       fl.forEach(f=>{f.ph+=.02;f.y+=f.vy;f.x+=Math.sin(f.ph)*f.sw;if(f.y>lim-14)f.m-=.08;
         if(f.m<=0||f.x<-10||f.x>W+10){Object.assign(f,mk(false));return}
         if(f.y<lim){g.globalAlpha=.85*f.m;g.fillStyle="#fff";g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill()}});
@@ -1789,7 +1790,7 @@ const installed=()=>{try{return navigator.standalone||matchMedia("(display-mode:
 const stepsHTML=()=>isIOS?`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Safari</b></span></li><li><span>Tap the <b>Share</b> button (square with an arrow ↑)</span></li><li><span>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b></span></li></ol>`
  :`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Chrome</b></span></li><li><span>Tap the <b>⋮</b> menu at the top right</span></li><li><span>Tap <b>Add to Home screen</b> or <b>Install app</b></span></li></ol>`;
 // updates: the app checks version.json when opened or brought back; a newer version shows what changed and reloads on tap
-const APPV="2026-12-14h",APPNOTES=["Menu moved a little lower when it sticks, out of the iPhone's blur zone at the top.", "The castle now runs up under the Dynamic Island."];
+const APPV="2026-12-14i",APPNOTES=["Menu back at the top.", "The castle now slides away under the Dynamic Island as you scroll."];
 function showUpd(notes,ready){if(gtOn)return;$("#upd-h").textContent=ready?"Update ready":"What's new";$("#upd-s").textContent=ready?"Tap Update now to load the latest plan.":"The app was just updated.";
   $("#upd-l").innerHTML=(notes||[]).map(n=>`<li>${esc(n)}</li>`).join("");$("#upd-ok").textContent=ready?"Update now":"Got it";$("#upd-ok").dataset.ready=ready?1:"";$("#upd").hidden=false}
 let updBusy=false;function checkUpd(){if(updBusy||location.protocol!=="https:"||!navigator.onLine)return;updBusy=true;

@@ -1,7 +1,7 @@
 {
- "v": "2026-12-14h",
+ "v": "2026-12-14i",
  "notes": [
-  "Menu moved a little lower when it sticks, out of the iPhone's blur zone at the top.",
-  "The castle now runs up under the Dynamic Island."
+  "Menu back at the top.",
+  "The castle now slides away under the Dynamic Island as you scroll."
  ]
 }
