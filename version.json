@@ -1,7 +1,7 @@
 {
- "v": "2026-12-14i",
+ "v": "2026-12-14j",
  "notes": [
-  "Menu back at the top.",
-  "The castle now slides away under the Dynamic Island as you scroll."
+  "Sharp menu: iPhone no longer blurs the buttons at the top once you scroll.",
+  "No more blue bar at the bottom of the screen."
  ]
 }

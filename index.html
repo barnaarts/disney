@@ -38,18 +38,17 @@ html,body{touch-action:pan-y pinch-zoom;overscroll-behavior:none}
 .dust::before{content:"";position:absolute;inset:-50% -100%;background-image:radial-gradient(rgba(235,215,175,.55) 1px,transparent 1.6px),radial-gradient(rgba(200,175,135,.45) 1px,transparent 1.8px);background-size:23px 19px,37px 31px;background-position:0 0,11px 7px;animation:dustdrift 1.4s linear infinite}
 @keyframes dustdrift{to{transform:translateX(30%) translateY(-3%)}}
 html{background:var(--deep);overscroll-behavior:none;overflow-x:clip}
-/* the page scrolls inside #scroller, not the whole window: on iOS 26 the window's own scrolling puts a soft blur under the status bar that smudged the menu */
-html,body{height:100%;overflow:hidden}
-#scroller{position:fixed;inset:0;overflow-y:auto;overflow-x:clip;overscroll-behavior:none;-webkit-overflow-scrolling:touch;scroll-padding-top:170px}
+html{scroll-padding-top:170px}
 body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.5 var(--fb);-webkit-font-smoothing:antialiased;overflow-x:clip}
 h1,h2,h3,.f{font-family:var(--fd)}
 button{font:inherit;color:inherit}
 #sbar{display:none}
-/* iOS 26 blurs a band under the status bar (about 50pt below the island). The menu sticks just below that band;
-   once it sticks, a plain blue strip fills the band above it, so the blur has nothing to smudge. At the top of the page the castle runs up under the island. */
-:root{--stick:var(--sat)}
-/* blue strip above the stuck menu grows only as the castle scrolls away, so the castle slides under the island instead of being cut off */
-header::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:var(--bandh,0px);background:var(--deep);pointer-events:none}
+/* iOS 26 (home-screen app): iOS blurs whatever is under the status bar, unless a solid, full-width sticky/fixed bar touches the very top
+   of the screen; then it paints that bar's colour there instead and leaves it sharp. So the menu sticks at top:0 and carries the
+   status-bar height as its own padding. Nothing else that is fixed may touch the top edge (the effect canvases start 5px down).
+   At rest that top padding is see-through (it overlaps the bottom of the hero); it turns solid only once the menu sticks. */
+header.stuck{background:var(--deep)}
+#edgeb{position:fixed;left:0;right:0;bottom:0;height:8px;background:var(--bg);pointer-events:none;z-index:1}
 /* splash */
 #splash{position:fixed;inset:0;z-index:100;background:#1a2c95 radial-gradient(circle at 50% 42%,#3a5cf0,#1a2c95 70%);display:grid;place-items:center;transition:opacity .7s ease;cursor:pointer}
 #splash.out{opacity:0;pointer-events:none}
@@ -73,11 +72,11 @@ header::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:va
 .burst{transform-box:fill-box;transform-origin:center;animation:burst 3.4s ease-out infinite}
 @keyframes burst{0%{transform:scale(.1);opacity:0}15%{opacity:1}70%{opacity:.9}100%{transform:scale(1.15);opacity:0}}
 /* header */
-header{position:sticky;top:var(--stick);z-index:5;background:var(--deep);color:#fff;box-shadow:0 6px 18px rgba(20,30,110,.25);padding-bottom:12px}
+header{position:sticky;top:0;padding-top:var(--sat);margin-top:calc(-1 * var(--sat));z-index:5;background:linear-gradient(transparent var(--sat),var(--deep) var(--sat));color:#fff;box-shadow:0 6px 18px rgba(20,30,110,.25);padding-bottom:12px}
 .tabs{display:flex;justify-content:center;gap:5px;padding:10px 8px 0;max-width:680px;margin:0 auto}
 .tab{position:relative;border:2px solid rgba(255,255,255,.55);background:none;color:#fff;font-weight:800;font-size:13.5px;padding:7px 10px;border-radius:999px;cursor:pointer;min-height:40px;white-space:nowrap}
 .tab.on{background:var(--gold);border-color:var(--gold);color:#1d1a3a}
-.ipills{position:sticky;top:calc(var(--stick) + var(--hh,74px));z-index:4;display:flex;justify-content:center;gap:6px;overflow:visible;padding:10px 12px 10px;max-width:680px;margin:0 auto;scrollbar-width:none;background:transparent}
+.ipills{position:sticky;top:var(--hh,74px);z-index:4;display:flex;justify-content:center;gap:6px;overflow:visible;padding:10px 12px 10px;max-width:680px;margin:0 auto;scrollbar-width:none;background:transparent}
 .ipills::-webkit-scrollbar{display:none}
 .ipill{flex:1 1 0;max-width:58px;border:1px solid rgba(255,255,255,.6);background:var(--glass);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);font-size:22px;line-height:1;border-radius:999px;padding:8px 0;cursor:pointer;box-shadow:0 3px 10px rgba(20,20,80,.12);min-height:44px}
 .ipill:active{transform:scale(.92)}
@@ -269,7 +268,7 @@ h2.sec{font-size:22px;margin:24px 0 10px}
 .sr small{display:block;color:var(--muted);font-weight:800;font-size:12px}
 .sr b{font-size:15px}
 .sr mark{background:color-mix(in srgb,var(--gold) 55%,transparent);color:inherit;border-radius:3px}
-canvas#drift{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:8;transition:transform 1.1s cubic-bezier(.5,0,.8,.4),opacity 1.1s}
+canvas#drift{position:fixed;left:0;top:5px;width:100vw;height:calc(100vh - 5px);pointer-events:none;z-index:8;transition:transform 1.1s cubic-bezier(.5,0,.8,.4),opacity 1.1s}
 canvas#drift.full{pointer-events:auto}
 canvas#drift.clear{transform:translate(var(--sx,0),var(--sy,105vh));opacity:0}
 canvas#drift.melt{opacity:0;transition:opacity .9s}
@@ -278,7 +277,7 @@ header>.tabs,header>.days{position:relative;z-index:1}
 header .tab:not(.on){background-color:var(--deep)}
 header .day{background-color:var(--deep);background-image:linear-gradient(rgba(255,255,255,.16),rgba(255,255,255,.16))}
 header .day.on{background-color:var(--deep);background-image:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.3))}
-canvas#snowc{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:6}
+canvas#snowc{position:fixed;left:0;top:5px;width:100vw;height:calc(100vh - 5px);pointer-events:none;z-index:6}
 .fabs{z-index:7!important}
 .sfx{position:fixed;z-index:60;transform:translate(-50%,0);background:#fff;color:#1d1a3a;font:28px/1 var(--fd);padding:8px 10px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap;animation:sfxup 1.3s ease-out forwards}
 @keyframes sfxup{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}15%{opacity:1;transform:translate(-50%,-10px) scale(1.1)}70%{opacity:1;transform:translate(-50%,-30px) scale(1)}100%{opacity:0;transform:translate(-50%,-50px)}}
@@ -294,7 +293,7 @@ canvas#snowc{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none
 .steps li:first-child{border-top:0}
 .steps li::before{counter-increment:s;content:counter(s);flex:0 0 26px;height:26px;border-radius:50%;background:var(--pink);color:#fff;font:700 14px/26px var(--fd);text-align:center}
 .steps b{white-space:nowrap}
-canvas#fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:50}
+canvas#fx{position:fixed;left:0;top:5px;width:100vw;height:calc(100vh - 5px);pointer-events:none;z-index:50}
 .ride{position:relative}
 .rx{position:absolute;left:6px;top:6px;z-index:1;min-width:30px;height:30px;padding:0;border-radius:999px;border:2px solid #fff;background:rgba(20,20,60,.6);color:#fff;font:800 14px/1 var(--fb);display:grid;place-items:center;cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .ride.off{opacity:.62;filter:grayscale(.75)}
@@ -485,7 +484,6 @@ body.g-open{overflow:hidden;overscroll-behavior:none}
   <div class="go">Tap to start the magic</div>
 </div></div>
 
-<div id="scroller">
 <div class="hero">
   <svg class="scene" id="scene" viewBox="0 -18 560 208" role="button" aria-label="Castle: tap for magic, double-tap for games">
     <g fill="#fff"><use href="#star" class="tw" x="40" y="30"/><use href="#star" class="tw" x="510" y="24" style="animation-delay:.6s"/><use href="#star" class="tw" x="470" y="90" style="animation-delay:1.2s"/><use href="#star" class="tw" x="90" y="100" style="animation-delay:1.8s"/><use href="#star" class="tw" x="300" y="14" style="animation-delay:.9s"/></g>
@@ -511,7 +509,7 @@ body.g-open{overflow:hidden;overscroll-behavior:none}
 </header>
 <div class="page"><nav class="ipills" id="ipills"></nav>
 <main id="main"></main></div>
-</div>
+<div id="edgeb" aria-hidden="true"></div>
 
 <div class="fabs" id="fabs">
   <button class="fab" id="srchb" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span class="lbl">Search</span></button>
@@ -1038,8 +1036,8 @@ function infoView(){
   <p class="foot">Updated ${UPDATED} · all times are Orlando time · version ${APPV}</p>`;
 }
 // only scroll if the header is stuck (page already scrolled past the castle); never move the page otherwise
-const stickAt=()=>$(".hero").offsetHeight-parseFloat(getComputedStyle($("header")).top);
-function keepTop(){const h=stickAt(),sc=$("#scroller");if(sc.scrollTop>h)sc.scrollTop=h}
+const stickAt=()=>$(".hero").offsetHeight-parseFloat(getComputedStyle($("header")).paddingTop);
+function keepTop(){const h=stickAt();if(scrollY>h)scrollTo({top:h})}
 function render(){
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.v===view));
   $("#days").style.display=view==="days"?"":"none";
@@ -1272,7 +1270,7 @@ $("#sq").addEventListener("input",search);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeSearch();closeGames()}});
 $("#sres").addEventListener("click",e=>{const b=e.target.closest(".sr");if(!b)return;buzz();const x=IDX[+b.dataset.n];closeSearch();
   if(x.k==="ev"){view="days";day=x.d;render();const el=document.getElementById(`ev-${x.d}-${x.i}`);if(el){el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.add("hit")}}
-  else{view=x.k;render();$("#scroller").scrollTo({top:stickAt(),behavior:"smooth"})}
+  else{view=x.k;render();scrollTo({top:stickAt(),behavior:"smooth"})}
   store.set("view",view);store.set("day",day)});
 
 // ---------- games (double-tap the castle) ----------
@@ -1735,10 +1733,9 @@ main.addEventListener("click",e=>{
 });
 main.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&e.target.dataset.t){e.preventDefault();e.target.click()}});
 $("#ipills").addEventListener("click",e=>{const b=e.target.closest(".ipill");if(!b)return;buzz();const el=document.getElementById("s-"+b.dataset.sec);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})});
-$("#totop").addEventListener("click",()=>{buzz();$("#scroller").scrollTo({top:0,behavior:"smooth"})});
-const onScroll=()=>{const sc=$("#scroller");$("#fabs").classList.toggle("sc",sc.scrollTop>500);const hd=$("header");hd.classList.toggle("stuck",sc.scrollTop>=stickAt()-1);
-  hd.style.setProperty("--bandh",Math.max(0,parseFloat(getComputedStyle(hd).top)-$(".hero").getBoundingClientRect().bottom)+"px")};
-$("#scroller").addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll);setTimeout(onScroll,0);
+$("#totop").addEventListener("click",()=>{buzz();scrollTo({top:0,behavior:"smooth"})});
+const onScroll=()=>{$("#fabs").classList.toggle("sc",scrollY>500);$("header").classList.toggle("stuck",scrollY>=stickAt()-1)};
+addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll);setTimeout(onScroll,0);
 setInterval(()=>{if(view==="days"||view==="todo")render()},60000);
 
 const flakes=n=>Array.from({length:n},()=>{const sz=2+Math.random()*4;return `<i style="--x:${Math.random()*100}%;--s:${sz}px;--o:${.5+Math.random()*.5};--b:${sz>4.5?1:0}px;--d:${6+Math.random()*8}s;--dl:-${Math.random()*14}s;--dx:${(Math.random()*40-20).toFixed(0)}px"></i>`}).join("");
@@ -1776,7 +1773,7 @@ $("#snow2").innerHTML=flakes(60);
     cells[cx0+","+cy0]=(cells[cx0+","+cy0]||0)+1;c++;
     if(taps>=FULL){puff(.16,.9,900);setTimeout(cover,350)}else if(c>=5)stamp(e.clientX,e.clientY,c-4);else puff(.06,.3,750)},{passive:true});
   const loop=()=>{g.clearRect(0,0,W,H);
-    if(!calm&&!document.hidden){const hd=$("header"),lim=Math.min($(".hero").getBoundingClientRect().bottom,hd.getBoundingClientRect().top); // snow stays in the sky above the menu, never over the buttons
+    if(!calm&&!document.hidden){const hd=$("header"),lim=Math.min($(".hero").getBoundingClientRect().bottom,hd.getBoundingClientRect().top)-5; // snow stays in the sky above the menu, never over the buttons
       fl.forEach(f=>{f.ph+=.02;f.y+=f.vy;f.x+=Math.sin(f.ph)*f.sw;if(f.y>lim-14)f.m-=.08;
         if(f.m<=0||f.x<-10||f.x>W+10){Object.assign(f,mk(false));return}
         if(f.y<lim){g.globalAlpha=.85*f.m;g.fillStyle="#fff";g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill()}});
@@ -1790,7 +1787,7 @@ const installed=()=>{try{return navigator.standalone||matchMedia("(display-mode:
 const stepsHTML=()=>isIOS?`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Safari</b></span></li><li><span>Tap the <b>Share</b> button (square with an arrow ↑)</span></li><li><span>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b></span></li></ol>`
  :`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Chrome</b></span></li><li><span>Tap the <b>⋮</b> menu at the top right</span></li><li><span>Tap <b>Add to Home screen</b> or <b>Install app</b></span></li></ol>`;
 // updates: the app checks version.json when opened or brought back; a newer version shows what changed and reloads on tap
-const APPV="2026-12-14i",APPNOTES=["Menu back at the top.", "The castle now slides away under the Dynamic Island as you scroll."];
+const APPV="2026-12-14j",APPNOTES=["Sharp menu: iPhone no longer blurs the buttons at the top once you scroll.", "No more blue bar at the bottom of the screen."];
 function showUpd(notes,ready){if(gtOn)return;$("#upd-h").textContent=ready?"Update ready":"What's new";$("#upd-s").textContent=ready?"Tap Update now to load the latest plan.":"The app was just updated.";
   $("#upd-l").innerHTML=(notes||[]).map(n=>`<li>${esc(n)}</li>`).join("");$("#upd-ok").textContent=ready?"Update now":"Got it";$("#upd-ok").dataset.ready=ready?1:"";$("#upd").hidden=false}
 let updBusy=false;function checkUpd(){if(updBusy||location.protocol!=="https:"||!navigator.onLine)return;updBusy=true;
