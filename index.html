@@ -520,7 +520,7 @@ body.g-open{overflow:hidden;overscroll-behavior:none}
 
 <script>
 {
-const UPDATED="27 Nov 2026";
+const UPDATED="14 Dec 2026";
 const CODES={out1:"WHHYOH",out2:"IRMUFX",hotel:"GAUYSP",hv:"356300833019",d3:"YQCJ51515151",mk1:"FYMB96232323",u2:"6aa57f515467",u1:"6b085626db6d",myth:"639313907301241472",bdrg:"639313906495774464",atl:"639313909093524096"};
 const PH={K:"img/katie.jpg",A:"img/albert.jpg",Ja:"img/nonna.jpg",Js:"img/jason.jpg",M:"img/mutaz.jpg",L:"img/london.jpg",B:"img/bowie.jpg"};
 const PEOPLE={K:["Katie","#ff4f9a"],A:["Albert","#3d5afe"],Ja:["Nonna","#8b3ffc"],Js:["Jason","#10a99b"],M:["Mutaz","#1f9bea"],L:["London","#ff7a1a","8"],B:["Bowie","#e0a400","5"]};
@@ -560,16 +560,20 @@ const DAYS=[
  {id:"17",dow:"Thu",title:"Sleepover at Jason's",kind:"Night before",lead:"Jason",col:"#3d5afe",ev:[
   ["20:00","Evening","Night at Jason's","Bags packed, alarms set: we leave at 5:45 AM.","rest"]]},
  {id:"18",dow:"Fri",title:"Fly in + Epcot evening",kind:"Arrival day",col:"#3d5afe",
-  note:"<b>Dinner with a view of Luminous!</b> Spice Road Table at 6:50 PM, then the fireworks at 9:15. Late night before a 6:45 AM start, so nap this afternoon.",ev:[
+  note:"<b>Dinner with a view of Luminous!</b> Test Track and Soarin' first, Spice Road Table at 6:50 PM, Ratatouille after dinner, then the fireworks at 9:15. Late night before a 6:45 AM start, so nap this afternoon.",ev:[
   ["05:45","5:45 AM","Leave Jason's for DCA","Adjust for the drive; the flight boards around 7:30.","travel"],
   ["07:59","7:59 AM","AA 1983 · DCA → MCO","Both bookings on the same flight.","travel",["Lands 10:37"]],
   ["10:37","10:37 AM","Land at MCO, bags, ride for 6","Six of us until Mutaz arrives in the evening: an Uber XL seats 6, or book a van. Bring Bowie's booster if he uses one.","move"],
   ["11:45","~11:45 AM","Arrive at the Waldorf, drop bags","Rooms may not be ready until the afternoon.","travel"],
   ["12:00","12:00 PM","Lunch + pick up tickets","Ticket Services Desk (Gabriela, All Guest Services), open 8 AM–5 PM: ticket confirmations, restaurant coupons, Disney Early Entry cards. Book all the shuttles at the same time.","food"],
   ["13:30","1:30 PM","Pool, check in, nap for Bowie","Until about 4:15, then get ready to go.","rest"],
-  ["16:30","4:30 PM","Leave the hotel for Epcot","Shuttle or Uber. Time to enjoy the holiday festival around World Showcase before dinner in Morocco.","fun"],
+  ["16:30","4:30 PM","Leave the hotel for Epcot","Shuttle or Uber. Go in the main entrance: the two big rides are at the front of the park.","move"],
+  ["17:00","5:00 PM","Split: Test Track","London + adults (40\"). Rider Switch. Bowie + adult: Spaceship Earth.","split"],
+  ["17:45","5:45 PM","Split: Soarin'","London + adults (40\"). Rider Switch. Bowie + adult: The Seas with Nemo or Living with the Land.","split"],
+  ["18:20","6:20 PM","Walk to Morocco","About 20 min around World Showcase, holiday festival on the way.","move"],
   ["18:00","Early evening","Mutaz arrives","We're at Epcot until ~9:45 PM: he checks in at the Waldorf or meets us at Epcot.","travel"],
   ["18:50","6:50 PM","Dinner · Spice Road Table (Morocco)","Lagoon-view terrace: our spot for Luminous. Tell them Albert eats vegan.","food",["Reserved"]],
+  ["20:15","8:15 PM","Remy's Ratatouille Adventure","Everyone, no height minimum. France, next door to Morocco. Back on the waterfront by 9:00.","ride"],
   ["21:15","9:15 PM","Luminous: The Symphony of Us","Watch from the restaurant or the Morocco waterfront. Check the time in the app.","show",["Fireworks"]],
   ["21:45","~9:45 PM","Back to the hotel","Lay out clothes for the morning. Straight to bed!","rest"]]},
  {id:"19",dow:"Sat",title:"Magic Kingdom",kind:"Castle day",lead:"Nonna",col:"#ff4f9a",
@@ -587,9 +591,10 @@ const DAYS=[
   ["14:00","~2:00 PM","Festival of Fantasy parade","2:00 PM in Dec 2025; 2026 time not posted yet.","show",["TBC"]],
   ["14:45","2:45 PM","Big Thunder Mountain","38\" — both kids qualify. Rebooked Multi Pass.","ride",["mp"]],
   ["15:30","3:30 PM","Split: Tiana's Bayou Adventure","London + adults (40\"). Rider Switch. Big 50-foot drop at the end — scary! Ponchos!","split"],
-  ["16:15","4:15 PM","Split: Space Mountain","London + adults (44\"). Rider Switch. Bowie + adult: Buzz Lightyear or PeopleMover.","split"],
-  ["17:00","5:00 PM","Buzz Lightyear, PeopleMover, rest","Refill water, dry clothes.","ride"],
-  ["17:45","5:45 PM","Dinner · Cosmic Ray's or Pecos Bill","Mobile order, casual.","food"],
+  ["16:15","4:15 PM","Split: Space Mountain","London + adults (44\"). Rider Switch. Bowie + adult: PeopleMover.","split"],
+  ["17:00","5:00 PM","Split: TRON Lightcycle / Run","London + adults (48\"). Bowie can't ride: Nonna takes him to Buzz Lightyear. Check the app for virtual queue or Lightning Lane.","split"],
+  ["17:45","5:45 PM","Dinner · Cosmic Ray's","Mobile order, casual. Refill water, dry clothes.","food"],
+  ["18:25","6:25 PM","Jungle Cruise","Everyone, no height minimum. Adventureland, then on to Frontierland for the parade. Skip if the line is over 30 min.","ride"],
   ["19:00","~7:00 PM","Disney Starlight night parade","Time not posted yet — usually about an hour before fireworks. Frontierland or Liberty Square end.","show",["TBC"]],
   ["19:20","7:20 PM","Move to Main Street, facing the castle","Kids at the front. Projections only work from the front.","move"],
   ["20:00","8:00 PM","Happily Ever After fireworks","Exit is crowded: wait 15 min or browse Main Street shops.","show",["Fireworks"]],
