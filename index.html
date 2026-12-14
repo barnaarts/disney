@@ -265,6 +265,12 @@ canvas#drift{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none
 canvas#drift.full{pointer-events:auto}
 canvas#drift.clear{transform:translate(var(--sx,0),var(--sy,105vh));opacity:0}
 canvas#drift.melt{opacity:0;transition:opacity .9s}
+canvas#hsnow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+header>.tabs,header>.days{position:relative;z-index:1}
+/* solid buttons so the snow behind them never shows through the labels */
+header .tab:not(.on){background-color:var(--deep)}
+header .day{background-color:var(--deep);background-image:linear-gradient(rgba(255,255,255,.16),rgba(255,255,255,.16))}
+header .day.on{background-color:var(--deep);background-image:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.3))}
 canvas#snowc{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:6}
 .fabs{z-index:7!important}
 .sfx{position:fixed;z-index:60;transform:translate(-50%,0);background:#fff;color:#1d1a3a;font:28px/1 var(--fd);padding:8px 10px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap;animation:sfxup 1.3s ease-out forwards}
@@ -483,6 +489,7 @@ body.g-open{overflow:hidden;overscroll-behavior:none}
   <h1>Disney Xmas'26</h1>
 </div>
 <header>
+  <canvas id="hsnow" aria-hidden="true"></canvas>
   <div class="tabs" id="tabs">
     <button class="tab on" data-v="days">Days</button>
     <button class="tab" data-v="shows">Shows</button>
@@ -583,10 +590,10 @@ const DAYS=[
   ["21:15","9:15 PM","Luminous: The Symphony of Us","Watch from the restaurant or the Morocco waterfront. Check the time in the app.","show",["Fireworks"]],
   ["21:45","~9:45 PM","Back to the hotel","Lay out clothes for the morning. Straight to bed!","rest"]]},
  {id:"19",dow:"Sat",title:"Magic Kingdom",kind:"Castle day",lead:"Nonna",col:"#ff4f9a",
-  note:"<b>Fireworks night!</b> Happily Ever After at 8:00 PM, our one Magic Kingdom fireworks night. Breakfast guests use a separate entrance before opening, so no Early Entry needed. If Bowie runs out of steam, 1:15–2:45 can become a hotel break.",ev:[
-  ["06:45","6:45 AM","Waldorf shuttle (or Uber) to Magic Kingdom","Ask the concierge where it drops. If at the Ticket & Transportation Center, add ~20 min for monorail or ferry.","move"],
-  ["07:35","7:35 AM","At the gate, dining-reservation entrance","Castle photos on an empty Main Street.","fun"],
-  ["08:05","8:05 AM","Cinderella's Royal Table breakfast","Princesses at the table. Tell them Albert eats vegan.","food",["Reserved"]],
+  note:"<b>Fireworks night!</b> Happily Ever After at 8:00 PM, our one Magic Kingdom fireworks night. Waldorf guests get Early Entry, 30 min before the park opens. If Bowie runs out of steam, 1:15–2:45 can become a hotel break.",ev:[
+  ["07:00","7:00 AM","Breakfast at the hotel","Quick one: we want to be at the gate for Early Entry.","food"],
+  ["07:40","7:40 AM","Waldorf shuttle (or Uber) to Magic Kingdom","Ask the concierge where it drops. If at the Ticket & Transportation Center, add ~20 min for monorail or ferry.","move"],
+  ["08:30","8:30 AM","Early Entry: straight to Fantasyland","Waldorf guests get in 30 min before opening. Short lines: ride whatever is walk-on. Check the opening time in the Disney app the night before.","fun"],
   ["09:15","9:15 AM","Peter Pan's Flight","Right next to the castle.","ride",["mp"]],
   ["09:45","9:45 AM","Dumbo + The Barnstormer","Barnstormer 35\".","ride",["sb"]],
   ["10:30","10:30 AM","Seven Dwarfs Mine Train","38\" — both kids qualify.","ride",["sp"]],
@@ -691,7 +698,7 @@ RIDES.forEach(r=>{if(r[4]&&!ART[r[0]])ART[r[0]]=r[4]});
 const TODO=[
  ["uni-tix","Add the Universal tickets to the Universal Orlando app","Jason · steps in Info → Tickets. Consider Express passes","Now"],
  ["jane","Approve the reworked Magic Kingdom morning","Nonna","Now"],
- ["mutaz","Mutaz's tickets: Magic Kingdom Sat 19 + Universal Sun 20","Our tickets cover 4 adults + 2 kids, so he needs his own. Check he's counted for Cinderella's Royal Table","Now"],
+ ["mutaz","Mutaz's tickets: Magic Kingdom Sat 19 + Universal Sun 20","Our tickets cover 4 adults + 2 kids, so he needs his own","Now"],
  ["das","Decide on DAS for Bowie (video-chat registration open; party limit Bowie + 3)","","Now"],
  ["shuttle","Reserve Waldorf shuttles: MK 6:45 AM 19 Dec · HS 7:30 AM 21 Dec · HS pickup ~7:00 PM 21 Dec · Epcot there and back on 18 Dec (back ~9:45 PM)","Ask where the MK shuttle drops","Before the trip"],
  ["ll","Book Lightning Lanes for everyone","MK Multi Pass: Peter Pan, Pooh, Haunted Mansion + Seven Dwarfs Single Pass · HS Multi Pass: Toy Story Mania, Smugglers Run, Runaway Railway + Rise of the Resistance Single Pass","Tue 15 Dec · 7:00 AM ET / 13:00 Barcelona"],
@@ -1002,7 +1009,7 @@ function infoView(){
   <div class="card applinks"><a href="https://apps.apple.com/us/app/my-disney-experience/id547436543" target="_blank" rel="noopener"><b>My Disney Experience</b><small>Disney tickets, Lightning Lanes, mobile food orders, wait times</small><span>Get on iPhone ›</span></a>
   <a href="https://apps.apple.com/us/app/universal-orlando-resort/id878217080" target="_blank" rel="noopener"><b>Universal Orlando Resort</b><small>Universal tickets in the wallet, maps, show times, food orders</small><span>Get on iPhone ›</span></a></div>
   <h2 class="sec" id="s-food">Restaurants</h2>
-  <div class="card">${r("Spice Road Table (Epcot, Morocco)","Fri 18 · 6:50 PM · Luminous view")}${r("Cinderella's Royal Table","Sat 19 · 8:05 AM · cancellable")}${r("Hollywood & Vine + Fantasmic!","Mon 21 · 12:35 PM · 6 guests")}${r("Confirmation",code("hv"))}</div>
+  <div class="card">${r("Spice Road Table (Epcot, Morocco)","Fri 18 · 6:50 PM · Luminous view")}${r("Hollywood & Vine + Fantasmic!","Mon 21 · 12:35 PM · 6 guests")}${r("Confirmation",code("hv"))}</div>
   <div class="card"><h3>Universal · booked under Jason Vickers</h3>${r("Mythos (Islands of Adventure)","Sun 20 · 12:00 PM · 7 guests")}${r("Booking",code("myth"))}${r("The Blue Dragon (Epic Universe)","Tue 22 · 12:30 PM · 6 guests")}${r("Booking",code("bdrg"))}${r("Atlantic (Epic Universe)","Tue 22 · 6:30 PM · 6 guests")}${r("Booking",code("atl"))}</div>
   <h2 class="sec" id="s-around">Getting around</h2>
   <div class="card">${r("Disney parks","Waldorf shuttle (reserve)")}${r("Universal","Uber or Lyft both ways")}${r("Airport","Uber XL or van for 6")}${r("Mutaz","Arrives Fri 18 early evening · leaves Sun 20 early evening")}</div>
@@ -1721,7 +1728,11 @@ const flakes=n=>Array.from({length:n},()=>{const sz=2+Math.random()*4;return `<i
 $("#snow2").innerHTML=flakes(60);
 // falling snow: drifts down over the blue sky and header, melts where the light page begins
 {const c=$("#snowc"),g=c.getContext("2d"),dpr=Math.min(2,devicePixelRatio||1);let W,H,fl=[],rip=[];
-  const size=()=>{W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0)};size();addEventListener("resize",size);
+  // falling flakes live on a canvas inside the header, behind the buttons, so they never sit on top of them
+  const hc=$("#hsnow"),hg=hc.getContext("2d"),hdpr=Math.min(3,devicePixelRatio||1);let HW=0,HH=0;
+  const size=()=>{W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);
+    const hh=$("header");HW=hh.clientWidth;HH=hh.clientHeight;hc.width=HW*hdpr;hc.height=HH*hdpr;hg.setTransform(hdpr,0,0,hdpr,0,0)};size();addEventListener("resize",size);
+  try{new ResizeObserver(size).observe($("header"))}catch(e){}
   const mk=top=>({x:Math.random()*W,y:top?Math.random()*H*.5:-6,r:1+Math.random()*2.6,vy:.35+Math.random()*.9,ph:Math.random()*6,sw:.3+Math.random()*.7,m:1});
   for(let i=0;i<70;i++)fl.push(mk(true));
   // each tap on empty space throws a bigger burst and leaves more snow stuck to the screen, until it is all white; shake the phone to clear
@@ -1753,13 +1764,12 @@ $("#snow2").innerHTML=flakes(60);
     if(taps>=FULL){puff(.16,.9,900);setTimeout(cover,350)}else if(c>=5)stamp(e.clientX,e.clientY,c-4);else puff(.06,.3,750)},{passive:true});
   const loop=()=>{g.clearRect(0,0,W,H);
     if(!calm&&!document.hidden){const lim=$("header").getBoundingClientRect().bottom;
-      // keep the buttons crisp: snow falls behind the tabs and day buttons, not over them
-      g.save();g.beginPath();g.rect(0,0,W,H);document.querySelectorAll("header .tab,header .day").forEach(el=>{const r=el.getBoundingClientRect();if(r.width)g.roundRect?g.roundRect(r.left-2,r.top-2,r.width+4,r.height+4,16):g.rect(r.left-2,r.top-2,r.width+4,r.height+4)});g.clip("evenodd");
+      const hr=$("header").getBoundingClientRect();hg.clearRect(0,0,HW,HH);
       fl.forEach(f=>{f.ph+=.02;f.y+=f.vy;f.x+=Math.sin(f.ph)*f.sw;if(f.y>lim-2)f.m-=.08;
         if(f.m<=0||f.x<-10||f.x>W+10){Object.assign(f,mk(false));return}
-        g.globalAlpha=.85*f.m;g.fillStyle="#fff";g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill()});
+        hg.globalAlpha=.85*f.m;hg.fillStyle="#fff";hg.beginPath();hg.arc(f.x-hr.left,f.y-hr.top,f.r,0,7);hg.fill()});
       rip.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.95;p.vy=p.vy*.95+.04;p.l--;g.globalAlpha=Math.min(1,p.l/30);g.fillStyle="#fff";g.strokeStyle="rgba(90,120,210,.55)";g.lineWidth=1;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill();g.stroke()});
-      rip=rip.filter(p=>p.l>0);g.restore()}
+      rip=rip.filter(p=>p.l>0)}
     requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 render();
 const sp=$("#splash");let gone=false;
