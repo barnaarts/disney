@@ -545,7 +545,7 @@ body.g-open{overflow:hidden;overscroll-behavior:none}
 
 <script>
 {
-const UPDATED="14 Dec 2026";
+const UPDATED="15 Dec 2026";
 const CODES={out1:"WHHYOH",out2:"IRMUFX",hotel:"GAUYSP",hv:"356300833019",d3:"YQCJ51515151",mk1:"FYMB96232323",u2:"6aa57f515467",u1:"6b085626db6d",myth:"639313907301241472",bdrg:"639313906495774464",atl:"639313909093524096"};
 const PH={K:"img/katie.jpg",A:"img/albert.jpg",Ja:"img/nonna.jpg",Js:"img/jason.jpg",M:"img/mutaz.jpg",L:"img/london.jpg",B:"img/bowie.jpg"};
 const PEOPLE={K:["Katie","#ff4f9a"],A:["Albert","#3d5afe"],Ja:["Nonna","#8b3ffc"],Js:["Jason","#10a99b"],M:["Mutaz","#1f9bea"],L:["London","#ff7a1a","8"],B:["Bowie","#e0a400","5"]};
@@ -563,7 +563,7 @@ const DEST={hotel:["the Waldorf","Waldorf Astoria Orlando","14200 Bonnet Creek R
 const rideLinks=k=>{const x=DEST[k],e=encodeURIComponent;
   return `<div class="rl"><a class="ub" href="https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[latitude]=${x[3]}&dropoff[longitude]=${x[4]}&dropoff[nickname]=${e(x[1])}&dropoff[formatted_address]=${e(x[2])}" target="_blank" rel="noopener">Uber</a><a class="ly" href="https://lyft.com/ride?id=lyft&destination[latitude]=${x[3]}&destination[longitude]=${x[4]}" target="_blank" rel="noopener">Lyft</a></div>`};
 const RIDEEV={"18-2":"hotel","18-10":"hotel","19-0":"mk","21-13":"hotel","23-4":"mco"};
-const INFOSEC=[["flights","✈️","Flights"],["hotel","🏨","Hotel"],["tickets","🎟️","Tickets"],["apps","📱","Apps"],["food","🍽️","Food"],["around","🚕","Getting around"],["contacts","☎️","Contacts"],["know","💡","Good to know"]];
+const INFOSEC=[["flights","✈️","Flights"],["hotel","🏨","Hotel"],["tickets","🎟️","Tickets"],["apps","📱","Apps"],["food","🍽️","Food"],["around","🚕","Getting around"],["access","♿","Access & quiet spots"],["contacts","☎️","Contacts"],["know","💡","Good to know"]];
 const BYNAME={Katie:"K",Albert:"A",Nonna:"Ja",Jason:"Js",Mutaz:"M"};
 const ALL=["K","A","Ja","Js","M","L","B"];
 const COL={travel:"var(--c-travel)",food:"var(--c-food)",ride:"var(--c-ride)",show:"var(--c-show)",rest:"var(--c-rest)",move:"var(--c-move)",split:"var(--c-split)",fun:"var(--c-fun)"};
@@ -711,7 +711,7 @@ const TODO=[
  ["uni-tix","Add the Universal tickets to the Universal Orlando app","Jason · steps in Info → Tickets. Consider Express passes","Now"],
  ["jane","Approve the reworked Magic Kingdom morning","Nonna","Now"],
  ["mutaz","Mutaz's tickets: Magic Kingdom Sat 19 + Universal Sun 20","Our tickets cover 4 adults + 2 kids, so he needs his own","Now"],
- ["das","Decide on DAS for Bowie (video-chat registration open; party limit Bowie + 3)","","Now"],
+ ["das","Decide on DAS for Bowie (video-chat registration open; party limit Bowie + 3)","Link and steps in Info → Access & quiet spots","Now"],
  ["shuttle","Reserve Waldorf shuttles: MK 6:45 AM 19 Dec · HS 7:30 AM 21 Dec · HS pickup ~7:00 PM 21 Dec · Epcot there and back on 18 Dec (back ~9:45 PM)","Ask where the MK shuttle drops","Before the trip"],
  ["ll","Book Lightning Lanes for everyone","MK Multi Pass: Peter Pan, Pooh, Haunted Mansion + Seven Dwarfs Single Pass · HS Multi Pass: Toy Story Mania, Smugglers Run, Runaway Railway + Rise of the Resistance Single Pass","Tue 15 Dec · 7:00 AM ET / 13:00 Barcelona"],
  ["hours","Check park hours and showtimes in the apps","Starlight parade, Festival of Fantasy, 21 Dec opening","Week before"],
@@ -1027,6 +1027,15 @@ function infoView(){
   <div class="card">${r("Disney parks","Waldorf shuttle (reserve)")}${r("Universal","Uber or Lyft both ways")}${r("Airport","Uber XL or van for 6")}${r("Mutaz","Arrives Fri 18 early evening · leaves Sun 20 early evening")}</div>
   ${["hotel","usf","epic","mco"].map(k=>`<div class="card"><h3>To ${DEST[k][0]}</h3>${rideLinks(k)}</div>`).join("")}
   <p class="foot" style="margin-top:4px">Check the drop-off pin in the app before you confirm. An Uber XL seats 6. With Mutaz (Fri evening to Sun) we are 7: order two cars.</p>
+  <h2 class="sec" id="s-access">Access & quiet spots</h2>
+  <div class="card applinks"><a href="https://cdn1.parksmedia.wdprapps.disney.com/vision-dam/digital/parks-platform/parks-global-assets/disney-world/guest-services/accessibility/planning-guide/WDW-Access-Planning-Guide-FINAL-Summer-2025.pdf" target="_blank" rel="noopener"><b>Disney Access Planning Guide</b><small>Official PDF · Summer 2025 · Disney parks only, not Universal</small><span>Open the guide ›</span></a>
+  <a href="https://disneyworld.disney.go.com/guest-services/disability-access-service/" target="_blank" rel="noopener"><b>DAS registration</b><small>Official page with the live video chat</small><span>Open DAS page ›</span></a></div>
+  <div class="card"><h3>DAS · wait outside the line</h3>${r("Sign up","Video chat only, 7 AM–8 PM ET. Not in person")}${r("When","Up to 60 days before, or on the day. Do it once in the US")}${r("On the call","The guest it's for + an adult (18+). Photo taken")}${r("Group","Guest + up to 3 others, tickets linked")}${r("In the park","Ask for a return time in My Disney Experience, one at a time")}${r("Return","Any time from then until the ride closes")}</div>
+  <div class="card"><h3>No sign-up needed</h3>${r("Rider Switch","One group rides, the other waits, then swaps. Tell the Cast Member at the entrance, all together")}${r("Leave the line","One of us can step out and rejoin. Tell the Cast Member at the front")}${r("Meet up","Wait outside, join when the others call")}${r("Stroller in line","Only with a wheelchair tag from Guest Relations")}</div>
+  <div class="card"><h3>Quiet spots · Epcot</h3>${r("Near Spice Road Table","Morocco, by Restaurant Marrakesh")}${r("Japan","Garden seating")}${r("Norway","Corridor towards China")}${r("United Kingdom","Garden")}${r("The Seas","Between Nemo and Coral Reef")}</div>
+  <div class="card"><h3>Quiet spots · Magic Kingdom</h3>${r("Main Street","Center Street")}${r("Adventureland","By the Swiss Family Treehouse")}${r("Frontierland","Miner's Cove")}${r("Fantasyland","By the Wishing Well")}${r("Tomorrowland","Path by TRON towards Fantasyland")}</div>
+  <div class="card"><h3>Quiet spots · Hollywood Studios</h3>${r("Sunset Blvd","Next to the Brown Derby")}${r("Toy Story Land","Corridor to Galaxy's Edge")}${r("Galaxy's Edge","Between Oga's Cantina and Smugglers Run")}${r("Echo Lake","Right of 50's Prime Time Cafe")}${r("Any park","First Aid")}</div>
+  <div class="card"><h3>Handy</h3>${r("If a child gets lost","Ask any Cast Member at once. Name tag with our mobile + a photo each morning")}${r("Own food","Allowed, but they can't store or heat it")}${r("Strollers","Max 31 × 52 in (79 × 132 cm). No wagons")}${r("Family toilets","Companion Restrooms, shown in the Disney app")}${r("Questions",'<a href="mailto:Disability.Services@disneyparks.com">Email Disability Services</a>')}</div>
   <h2 class="sec" id="s-contacts">Contacts</h2>
   <div class="card"><h3>Gabriela Zambrano</h3>${r("Who","Lead VIP Concierge, All Guest Services")}${r("Office",'<a href="tel:+14076480064">407-648-0064</a>')}${r("Phone",'<a href="tel:+18633354470">863-335-4470</a>')}${r("Email",'<a href="mailto:gzambrano@allguest.com">gzambrano@allguest.com</a>')}${r("Address","4303 Vineland Rd, Suite F5, Orlando")}</div>
   <div class="card">${r("Waldorf front desk",'<a href="tel:+14075975500">407-597-5500</a>')}</div>
@@ -1787,7 +1796,7 @@ const installed=()=>{try{return navigator.standalone||matchMedia("(display-mode:
 const stepsHTML=()=>isIOS?`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Safari</b></span></li><li><span>Tap the <b>Share</b> button (square with an arrow ↑)</span></li><li><span>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b></span></li></ol>`
  :`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Chrome</b></span></li><li><span>Tap the <b>⋮</b> menu at the top right</span></li><li><span>Tap <b>Add to Home screen</b> or <b>Install app</b></span></li></ol>`;
 // updates: the app checks version.json when opened or brought back; a newer version shows what changed and reloads on tap
-const APPV="2026-12-14j",APPNOTES=["Sharp menu: iPhone no longer blurs the buttons at the top once you scroll.", "No more blue bar at the bottom of the screen."];
+const APPV="2026-12-15a",APPNOTES=["New in Info: Access & quiet spots, with the Disney access guide, DAS steps and quiet places in each Disney park."];
 function showUpd(notes,ready){if(gtOn)return;$("#upd-h").textContent=ready?"Update ready":"What's new";$("#upd-s").textContent=ready?"Tap Update now to load the latest plan.":"The app was just updated.";
   $("#upd-l").innerHTML=(notes||[]).map(n=>`<li>${esc(n)}</li>`).join("");$("#upd-ok").textContent=ready?"Update now":"Got it";$("#upd-ok").dataset.ready=ready?1:"";$("#upd").hidden=false}
 let updBusy=false;function checkUpd(){if(updBusy||location.protocol!=="https:"||!navigator.onLine)return;updBusy=true;
