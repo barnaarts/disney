@@ -1041,7 +1041,7 @@ function infoView(){
   <div class="card">${r("Waldorf front desk",'<a href="tel:+14075975500">407-597-5500</a>')}</div>
   <a class="sos" href="tel:911">Call 911 — emergency</a>
   <h2 class="sec" id="s-know">Good to know</h2>
-  <div class="card">Albert eats vegan — tell every restaurant. Bring ponchos for Tiana's, ear defenders for Fantasmic!, and a change of clothes for the kids.</div>
+  <div class="card">Bring ponchos for Tiana's, ear defenders for Fantasmic!, and a change of clothes for the kids.</div>
   <p class="foot">Updated ${UPDATED} · all times are Orlando time · version ${APPV}</p>`;
 }
 // only scroll if the header is stuck (page already scrolled past the castle); never move the page otherwise
@@ -1796,7 +1796,7 @@ const installed=()=>{try{return navigator.standalone||matchMedia("(display-mode:
 const stepsHTML=()=>isIOS?`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Safari</b></span></li><li><span>Tap the <b>Share</b> button (square with an arrow ↑)</span></li><li><span>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b></span></li></ol>`
  :`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Chrome</b></span></li><li><span>Tap the <b>⋮</b> menu at the top right</span></li><li><span>Tap <b>Add to Home screen</b> or <b>Install app</b></span></li></ol>`;
 // updates: the app checks version.json when opened or brought back; a newer version shows what changed and reloads on tap
-const APPV="2026-12-15a",APPNOTES=["New in Info: Access & quiet spots, with the Disney access guide, DAS steps and quiet places in each Disney park."];
+const APPV="2026-12-15b",APPNOTES=["New in Info: Access & quiet spots, with the Disney access guide, DAS steps and quiet places in each Disney park."];
 function showUpd(notes,ready){if(gtOn)return;$("#upd-h").textContent=ready?"Update ready":"What's new";$("#upd-s").textContent=ready?"Tap Update now to load the latest plan.":"The app was just updated.";
   $("#upd-l").innerHTML=(notes||[]).map(n=>`<li>${esc(n)}</li>`).join("");$("#upd-ok").textContent=ready?"Update now":"Got it";$("#upd-ok").dataset.ready=ready?1:"";$("#upd").hidden=false}
 let updBusy=false;function checkUpd(){if(updBusy||location.protocol!=="https:"||!navigator.onLine)return;updBusy=true;
