@@ -1465,22 +1465,33 @@ const BRICKS={ico:"🧱",img:"",title:"Castle breaker",start(){
 const SHARK={ico:"🦈",img:"",title:"Hungry shark",start(){
   gbody.classList.add("fullg");
   gbody.innerHTML=`<canvas id="shc" style="background:linear-gradient(#2ec4ea,#0b5ca8 55%,#062a63);touch-action:none"></canvas><div class="gpills"><div class="gpl"><span class="gp" id="shs">🐟 0</span><span class="gp" id="shl">❤️❤️❤️</span></div><span class="gp" id="shb">Best ${best("shark")}</span></div>
-   <div class="gcenter" id="shm">Drag the shark to eat the fish!<br><span style="font-size:17px">Watch out for 🪼 ⚓ 🥾 and the sea monsters!<br>Eat fish to grow, then eat the monsters 😋 · 🌟 makes you giant</span></div><button class="g-btn gover" id="shg" hidden>Play again</button>`;
+   <div class="gcenter" id="shm">Drag the shark to eat the fish!<br><span style="font-size:17px">Watch out for 🪼 ⚓ 🥾 and the sea monsters!<br>Only their mouths bite, so you can swim across them!<br>Eat fish to grow, then eat the monsters 😋 · 🌟 makes you giant</span></div><button class="g-btn gover" id="shg" hidden>Play again</button>`;
   const c=$("#shc"),g=c.getContext("2d"),dpr=Math.min(2,devicePixelRatio||1);
   let W=300,H=500,s,tx,ty,it=[],en=[],nextE=0,bub=[],bits=[],score=0,lives=3,run=false,nextS=0,hurt=0,bigUntil=0,touched=false;
   const FISH=["🐟","🐠","🐡","🦐","🦑","🐙","🦀"],BAD=["🪼","⚓","🥾"];
   const size=()=>{W=c.clientWidth;H=c.clientHeight;c.width=W*dpr;c.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0)};
   const pills=()=>{$("#shs").textContent="🐟 "+score;$("#shl").textContent=lives>0?"❤️".repeat(lives):"💔"};
   const spawn=()=>{const r=Math.random(),type=r<.58?"fish":r<.76?"face":r<.95?"bad":"star",ltr=Math.random()<.5,sp=(1+Math.random()*1.6)*(1+score*.012);
-    it.push({type,x:ltr?-40:W+40,y:H*(.14+Math.random()*.76),vx:(ltr?1:-1)*sp,ph:Math.random()*6,e:type==="fish"?FISH[Math.random()*FISH.length|0]:type==="bad"?BAD[Math.random()*BAD.length|0]:"🌟",k:ALL[Math.random()*ALL.length|0],r:type==="face"?24:type==="star"?20:18+Math.random()*8})};
+    it.push({type,x:ltr?-40:W+40,y:H*(.14+Math.random()*.76),vx:(ltr?1:-1)*sp,ph:Math.random()*6,e:type==="fish"?FISH[Math.random()*FISH.length|0]:type==="bad"?BAD[Math.random()*BAD.length|0]:"🌟",k:ALL[Math.random()*ALL.length|0],r:type==="face"?24:type==="star"?20:18+Math.random()*8});
+    if(type==="face"){const o=it[it.length-1];o.y=H*(.14+Math.random()*.5);o.left=["armL","armR","legL","legR","body"];o.next=0}};
+  // stick body under each face: [joint x,y, tip x,y]
+  const limbs=o=>{const r=o.r,w=Math.sin(o.ph*2.2)*r*.4;return{body:[0,r,0,r*2.4],armL:[0,r*1.4,-r*1.2,r*1.5-w],armR:[0,r*1.4,r*1.2,r*1.5+w],legL:[0,r*2.4,-r*.75+w*.5,r*3.7],legR:[0,r*2.4,r*.75+w*.5,r*3.7]}};
+  const BLOOD=["#ff2036","#ff5a68","#d90a22"];
+  const bleed=o=>{const P=limbs(o),gone=n=>!o.left.includes(n);if(o.left.length===5)return;
+    const src=gone("body")?[[0,o.r]]:["armL","armR","legL","legR"].filter(gone).map(n=>[P[n][0]+(P[n][2]-P[n][0])*.25,P[n][1]+(P[n][3]-P[n][1])*.25]);
+    src.forEach(q=>{if(Math.random()<.3)bits.push({x:o.x+q[0],y:o.y+q[1],vx:(Math.random()-.5)*1.4,vy:.3+Math.random()*1.3,l:40+Math.random()*35,c:BLOOD[Math.random()*3|0],r:2+Math.random()*2.6})})};
+  const drawBody=o=>{const P=limbs(o),hasB=o.left.includes("body");if(!hasB)return;
+    g.lineCap="round";[["rgba(6,42,99,.75)",8],["#fff",4.5]].forEach(([c,w])=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();
+      for(const n in P){const q=P[n],f=o.left.includes(n)?1:.25;g.moveTo(q[0],q[1]);g.lineTo(q[0]+(q[2]-q[0])*f,q[1]+(q[3]-q[1])*f)}g.stroke()});
+    g.fillStyle=BLOOD[0];for(const n in P)if(!o.left.includes(n)){const q=P[n];g.beginPath();g.arc(q[0]+(q[2]-q[0])*.25,q[1]+(q[3]-q[1])*.25,4,0,7);g.fill()}};
   const chomp=()=>{const a=ac();if(!a)return;const t=a.currentTime;tone(200,.07,"square",.12,t);tone(130,.09,"square",.12,t+.07)};
   const splash=(x,y,cl,n)=>{for(let k=0;k<n;k++){const a=Math.random()*6.3,v=1+Math.random()*3.5;bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:30+Math.random()*20,c:cl[k%cl.length]})}};
   const SHP={me:["#6f8aa8","#eef4fa","#5d7896","#4e6884","#111"],meg:["#3a4656","#c9d3dd","#2a3442","#1c2430","#c0142c"]};
   const MONS=[["Megalodon","meg",{}],["Megalodon","meg",{}],["Mosasaurus","rep",{c:"#4f7a5a",c2:"#3e6448",c3:"#d8e6c8"}],["Liopleurodon","rep",{c:"#6a5a8a",c2:"#54476f",c3:"#e3dcf0"}],["Ichthyosaurus","rep",{c:"#3f7fa6",c2:"#2f6585",c3:"#dcecf6",fin:1}],["Plesiosaurus","rep",{c:"#8a6a3f",c2:"#6e542f",c3:"#efe1c8",neck:1}]];
   const growl=()=>{const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),f=a.createBiquadFilter(),gg=a.createGain();o.type="sawtooth";o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(50,t+.9);f.type="lowpass";f.frequency.value=400;
     gg.gain.setValueAtTime(.0001,t);gg.gain.exponentialRampToValueAtTime(.25,t+.1);gg.gain.exponentialRampToValueAtTime(.0001,t+1);o.connect(f).connect(gg).connect(a.destination);o.start(t);o.stop(t+1.05)};
-  const body=(x,y,L,dir,vy,bite,now,P)=>{const wag=Math.sin(now/110)*L*.08;
-    g.save();g.translate(x,y);g.scale(dir,1);g.rotate(Math.max(-.5,Math.min(.5,vy*.06)));
+  const body=(x,y,L,dir,vy,bite,now,P,ang)=>{const wag=Math.sin(now/110)*L*.08;
+    g.save();g.translate(x,y);g.scale(dir,1);g.rotate(ang||Math.max(-.5,Math.min(.5,vy*.06)));
     g.fillStyle=P[0];g.beginPath();g.moveTo(-L*.8,0);g.lineTo(-L*1.35,-L*.5+wag);g.lineTo(-L*1.12,0);g.lineTo(-L*1.3,L*.42+wag);g.closePath();g.fill();
     g.beginPath();g.moveTo(-L*.2,-L*.3);g.lineTo(L*.02,-L*.82);g.lineTo(L*.25,-L*.32);g.fill();
     g.beginPath();g.ellipse(0,0,L,L*.4,0,0,7);g.fill();
@@ -1493,7 +1504,7 @@ const SHARK={ico:"🦈",img:"",title:"Hungry shark",start(){
     g.restore()};
   const sharkL=now=>s.sz*(bigUntil>now?1.5:1);
   const drawShark=now=>{if(hurt>now&&Math.floor(now/90)%2)return;body(s.x,s.y,sharkL(now),s.dir,s.vy,s.bite,now,SHP.me)};
-  const reptile=(o,now)=>{const L=o.L,wag=Math.sin(now/150+o.ph)*L*.1,op=o.bite>now?1:.2;g.save();g.translate(o.x,o.y);g.scale(o.dir,1);
+  const reptile=(o,now)=>{const L=o.L,wag=Math.sin(now/150+o.ph)*L*.1,op=o.bite>now?1:.2;g.save();g.translate(o.x,o.y);g.scale(o.dir,1);g.rotate(o.a||0);
     g.fillStyle=o.c;g.beginPath();g.moveTo(-L*.85,0);g.lineTo(-L*1.4,-L*.32+wag);g.lineTo(-L*1.28,L*.24+wag);g.closePath();g.fill();
     if(o.fin){g.beginPath();g.moveTo(-L*.25,-L*.22);g.lineTo(-L*.05,-L*.6);g.lineTo(L*.15,-L*.22);g.fill()}
     g.beginPath();g.ellipse(-L*.1,0,L*(o.neck?.7:.95),L*.3,0,0,7);g.fill();
@@ -1508,7 +1519,7 @@ const SHARK={ico:"🦈",img:"",title:"Hungry shark",start(){
     g.fillStyle="#ffde3d";g.beginPath();g.arc(L*.3,-L*.08,L*.06,0,7);g.fill();g.fillStyle="#111";g.beginPath();g.arc(L*.31,-L*.08,L*.03,0,7);g.fill();
     g.restore()};
   const drawItem=o=>{g.save();g.translate(o.x,o.y);
-    if(o.type==="face"){const r=o.r,col=FACECOL[o.k]||PEOPLE[o.k][1],im=FACEIMG[o.k];g.beginPath();g.arc(0,0,r,0,7);g.fillStyle=col;g.fill();g.save();g.clip();
+    if(o.type==="face"){drawBody(o);const r=o.r,col=FACECOL[o.k]||PEOPLE[o.k][1],im=FACEIMG[o.k];g.beginPath();g.arc(0,0,r,0,7);g.fillStyle=col;g.fill();g.save();g.clip();
       if(im&&im.complete&&im.naturalWidth)g.drawImage(im,-r,-r,r*2,r*2);else{g.fillStyle="#fff";g.font=`700 ${r}px Fredoka,sans-serif`;g.textAlign="center";g.textBaseline="middle";g.fillText(PEOPLE[o.k][0][0],0,2)}
       g.restore();g.lineWidth=3;g.strokeStyle="rgba(255,255,255,.8)";g.beginPath();g.arc(0,0,r+3,0,7);g.stroke()}
     else{if(o.type==="fish"&&o.vx>0)g.scale(-1,1);g.rotate(Math.sin(o.ph)*.2);g.font=`${o.r*2}px serif`;g.textAlign="center";g.textBaseline="middle";g.fillText(o.e,0,0)}
@@ -1519,35 +1530,51 @@ const SHARK={ico:"🦈",img:"",title:"Hungry shark",start(){
     g.strokeStyle="rgba(255,255,255,.45)";g.lineWidth=1.2;bub.forEach(b=>{b.y-=b.v;b.x+=Math.sin(b.y/30)*.3;g.beginPath();g.arc(b.x,b.y,b.r,0,7);g.stroke()});bub=bub.filter(b=>b.y>40);
     if(run&&now>nextS){nextS=now+Math.max(380,1000-score*12);spawn()}
     s.vx=Math.max(-10,Math.min(10,(tx-s.x)*.09));s.vy=Math.max(-10,Math.min(10,(ty-s.y)*.09));s.x+=s.vx;s.y+=s.vy;if(s.vx>.6)s.dir=1;else if(s.vx<-.6)s.dir=-1;
-    s.sz=Math.min(Math.max(70,W*.2),28+score*.9);const big=bigUntil>now,L=s.sz*(big?1.5:1),mx=s.x+s.dir*L*.75,my=s.y+L*.08;
+    s.sz+=(Math.min(Math.max(84,W*.23),30+7*Math.sqrt(score))-s.sz)*.1;const big=bigUntil>now,L=s.sz*(big?1.5:1),mx=s.x+s.dir*L*.75,my=s.y+L*.08;
     it.forEach(o=>{o.x+=o.vx;o.ph+=.08;o.y+=Math.sin(o.ph)*.6;drawItem(o);
-      if(!run||Math.hypot(o.x-mx,o.y-my)>o.r+L*.4)return;
+      if(o.type==="face")bleed(o);
+      if(!run)return;
+      if(o.type==="face"){const P=limbs(o),near=n=>{const q=P[n];return Math.min(...[.2,.6,1].map(f=>Math.hypot(o.x+q[0]+(q[2]-q[0])*f-mx,o.y+q[1]+(q[3]-q[1])*f-my)))};
+        const hd=Math.hypot(o.x-mx,o.y-my)-o.r,ds=o.left.map(near);if(Math.min(hd,...ds)>L*.4+4||o.next>now)return;
+        if(o.left.length&&!big){const lim=o.left.filter(n=>n!=="body"),n=lim.length?lim.reduce((a,b)=>near(a)<near(b)?a:b):"body",q=P[n];
+          o.left=o.left.filter(x=>x!==n);o.next=now+260;if(!o.slow){o.slow=1;o.vx*=.4}
+          score++;s.bite=now+170;buzz(8);chomp();splash(o.x+(q[0]+q[2])/2,o.y+(q[1]+q[3])/2,BLOOD,12);return}}
+      else if(Math.hypot(o.x-mx,o.y-my)>o.r+L*.4)return;
       if(o.type==="bad"){if(big){o.dead=1;score++;chomp();splash(o.x,o.y,["#fff","#bfe9ff"],14)}
         else if(hurt<now){o.dead=1;lives--;hurt=now+1500;lose();splash(o.x,o.y,["#ff4f9a","#fff"],20)}return}
       o.dead=1;s.bite=now+200;buzz(8);
       if(o.type==="fish"){score++;chomp();splash(o.x,o.y,["#fff","#bfe9ff"],12)}
-      else if(o.type==="face"){score+=3;chomp();funny(o.k);splash(o.x,o.y,[FACECOL[o.k]||PEOPLE[o.k][1],"#fff","#ffc53d"],26)}
+      else if(o.type==="face"){score+=3;chomp();funny(o.k);splash(o.x,o.y,BLOOD,14);splash(o.x,o.y,[FACECOL[o.k]||PEOPLE[o.k][1],"#fff","#ffc53d"],26)}
       else{bigUntil=now+6000;sparkle();splash(o.x,o.y,["#ffc53d","#fff"],30)}});
     pills();it=it.filter(o=>!o.dead&&o.x>-70&&o.x<W+70);
-    bits.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.95;p.vy*=.95;p.l--;g.globalAlpha=Math.max(0,Math.min(1,p.l/25));g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,2.6,0,7);g.fill()});g.globalAlpha=1;bits=bits.filter(p=>p.l>0);
+    bits.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.95;p.vy*=.95;p.l--;g.globalAlpha=Math.max(0,Math.min(1,p.l/25));g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.r||2.6,0,7);g.fill()});g.globalAlpha=1;bits=bits.filter(p=>p.l>0);
     if(run&&now>nextE){nextE=now+Math.max(3500,8000-score*40)+Math.random()*2500;const m=MONS[Math.random()*MONS.length|0],ltr=Math.random()<.5,Lm=40+Math.random()*Math.max(30,W*.24-40);
-      en.push({...m[2],name:m[0],kind:m[1],x:ltr?-Lm*1.6:W+Lm*1.6,y:H*(.2+Math.random()*.65),dir:ltr?1:-1,vx:(ltr?1:-1)*(1+Math.random()*1.2),L:Lm,ph:Math.random()*6,bite:0});growl()}
-    en.forEach(o=>{o.x+=o.vx;o.ph+=.05;o.y+=Math.max(-1,Math.min(1,(s.y-o.y)*(o.kind==="meg"?.012:.006)))+Math.sin(o.ph)*.4;
+      en.push({...m[2],name:m[0],kind:m[1],x:ltr?-Lm*1.6:W+Lm*1.6,y:H*(.2+Math.random()*.65),dir:ltr?1:-1,vx:(ltr?1:-1)*(1+Math.random()*1.2),L:Lm,ph:Math.random()*6,bite:0,a:0});
+      if(Math.random()<.5){const o=en[en.length-1];o.x=W*(.15+Math.random()*.7);o.y=H+Lm*1.3;o.dir=o.x<W/2?1:-1;o.vx=o.dir*Math.abs(o.vx);o.up=1;o.L0=Lm;o.L=Lm*.55;o.top=H*(.18+Math.random()*.4);o.vy=-(2.2+Math.random()*1.2)}growl()}
+    const mouth=o=>{const q=o.kind==="meg"?[.8,.12]:o.neck?[1.35,-.5]:[1.15,.08],ca=Math.cos(o.a),sa=Math.sin(o.a);return[o.x+o.dir*o.L*(q[0]*ca-q[1]*sa),o.y+o.L*(q[0]*sa+q[1]*ca)]};
+    en.forEach(o=>{o.ph+=.05;
+      if(o.up){ // rises out of the deep: a small dark shadow that grows, then levels off
+        const k=Math.max(0,Math.min(1,(H+o.L0*1.3-o.y)/(H*.38)));o.L=o.L0*(.55+.45*k);o.dim=1-k;
+        if(o.y<o.top)o.vy*=.95;o.y+=o.vy;o.x+=o.vx*(.25+.75*(1-Math.min(1,-o.vy/2.2)));o.a=-1.15*Math.min(1,-o.vy/2.2);
+        if(o.vy>-.12){o.up=0;o.a=0;o.dim=0;o.L=o.L0}}
+      else{o.x+=o.vx;o.y+=Math.max(-1,Math.min(1,(s.y-o.y)*(o.kind==="meg"?.012:.006)))+Math.sin(o.ph)*.4}
       const d=Math.hypot(o.x-s.x,o.y-s.y),canEat=L>o.L*1.05;
       if(d<o.L*2.2&&!canEat)o.bite=now+150;
-      if(o.kind==="meg")body(o.x,o.y,o.L,o.dir,0,o.bite,now,SHP.meg);else reptile(o,now);
-      g.font="700 14px Fredoka,sans-serif";g.textAlign="center";g.textBaseline="middle";g.lineWidth=3;g.strokeStyle="rgba(0,0,0,.45)";
-      const lb=o.name+(canEat?" 😋":" ⚠️"),ly=o.y-o.L*(o.neck?1:.75);g.strokeText(lb,o.x,ly);g.fillStyle=canEat?"#5cf2b0":"#ffd0e2";g.fillText(lb,o.x,ly);
-      if(!run||d>o.L*.55+L*.45)return;
-      if(canEat){o.dead=1;score+=10;s.bite=now+300;chomp();bang(.25);buzz([20,30,20]);splash(o.x,o.y,[o.c||"#3a4656","#fff","#ffc53d"],50);sparkle(.08)}
-      else if(hurt<now){lives--;hurt=now+1800;o.bite=now+400;lose();splash(s.x,s.y,["#ff4f9a","#fff"],24)}});
+      g.globalAlpha=1-(o.dim||0)*.65;if(o.kind==="meg")body(o.x,o.y,o.L,o.dir,0,o.bite,now,SHP.meg,o.a);else reptile(o,now);g.globalAlpha=1;
+      g.font="700 14px Fredoka,sans-serif";g.textAlign="center";g.textBaseline="middle";g.lineJoin="round";g.lineWidth=3;g.strokeStyle="rgba(0,0,0,.45)";
+      const lb=o.name+(canEat?" 😋":" ⚠️"),ly=o.y-o.L*((o.neck?1:.75)-(o.a||0)*.6);g.strokeText(lb,o.x,ly);g.fillStyle=canEat?"#5cf2b0":"#ffd0e2";g.fillText(lb,o.x,ly);
+      if(!run||o.dim>.5)return;
+      if(canEat){if(d>o.L*.55+L*.45)return;o.dead=1;score+=10;s.bite=now+300;chomp();bang(.25);buzz([20,30,20]);splash(o.x,o.y,[o.c||"#3a4656","#fff","#ffc53d"],50);sparkle(.08)}
+      else if(hurt<now){const[qx,qy]=mouth(o),e=o.L*(o.neck?.16:.22);
+        if(((qx-s.x)/(L*.9+e))**2+((qy-s.y)/(L*.36+e))**2>1)return; // only the mouth bites
+        lives--;hurt=now+1800;o.bite=now+400;lose();splash(s.x,s.y,["#ff4f9a","#fff"],24)}});
     en=en.filter(o=>!o.dead&&o.x>-o.L*3&&o.x<W+o.L*3);pills();
     drawShark(now);
     if(run&&lives<=0){run=false;it=it.filter(o=>o.type!=="bad");$("#shm").innerHTML=setBest("shark",score)?`New best: ${score}! 🦈`:`Oh no! The shark ate ${score}.`;$("#shm").style.display="";$("#shb").textContent="Best "+best("shark");$("#shg").hidden=false}
     graf=requestAnimationFrame(loop)};
   const pt=e=>{const b=c.getBoundingClientRect();tx=e.clientX-b.left;ty=Math.max(50,e.clientY-b.top)};
   c.addEventListener("pointerdown",e=>{pt(e);if(!touched&&run){touched=true;$("#shm").style.display="none"}});c.addEventListener("pointermove",pt);
-  const go=()=>{size();s={x:W/2,y:H/2,vx:0,vy:0,dir:1,sz:28,bite:0};tx=s.x;ty=s.y;it=[];en=[];nextE=performance.now()+4000;bits=[];score=0;lives=3;hurt=0;bigUntil=0;nextS=0;run=true;pills();$("#shg").hidden=true};
+  const go=()=>{size();s={x:W/2,y:H/2,vx:0,vy:0,dir:1,sz:30,bite:0};tx=s.x;ty=s.y;it=[];en=[];nextE=performance.now()+4000;bits=[];score=0;lives=3;hurt=0;bigUntil=0;nextS=0;run=true;pills();$("#shg").hidden=true};
   $("#shg").onclick=()=>{buzz();touched=true;$("#shm").style.display="none";go()};
   requestAnimationFrame(()=>{go();graf=requestAnimationFrame(loop)})}};
 const TTT={ico:"⭕",img:"",title:"Tres en raya",start(){
@@ -1796,7 +1823,7 @@ const installed=()=>{try{return navigator.standalone||matchMedia("(display-mode:
 const stepsHTML=()=>isIOS?`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Safari</b></span></li><li><span>Tap the <b>Share</b> button (square with an arrow ↑)</span></li><li><span>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b></span></li></ol>`
  :`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Chrome</b></span></li><li><span>Tap the <b>⋮</b> menu at the top right</span></li><li><span>Tap <b>Add to Home screen</b> or <b>Install app</b></span></li></ol>`;
 // updates: the app checks version.json when opened or brought back; a newer version shows what changed and reloads on tap
-const APPV="2026-12-17a",APPNOTES=["Fri 18: the taxi to the airport comes at 4:45 AM (not 5:45)."];
+const APPV="2026-12-18a",APPNOTES=["Hungry shark: the shark grows faster, and you can swim across the monsters. Only their mouths bite.","Monsters now rise from the deep too.","The family faces have stick bodies: eat them bite by bite!"];
 function showUpd(notes,ready){if(gtOn)return;$("#upd-h").textContent=ready?"Update ready":"What's new";$("#upd-s").textContent=ready?"Tap Update now to load the latest plan.":"The app was just updated.";
   $("#upd-l").innerHTML=(notes||[]).map(n=>`<li>${esc(n)}</li>`).join("");$("#upd-ok").textContent=ready?"Update now":"Got it";$("#upd-ok").dataset.ready=ready?1:"";$("#upd").hidden=false}
 let updBusy=false;function checkUpd(){if(updBusy||location.protocol!=="https:"||!navigator.onLine)return;updBusy=true;
