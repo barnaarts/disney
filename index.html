@@ -545,7 +545,7 @@ body.g-open{overflow:hidden;overscroll-behavior:none}
 
 <script>
 {
-const UPDATED="15 Dec 2026";
+const UPDATED="17 Dec 2026";
 const CODES={out1:"WHHYOH",out2:"IRMUFX",hotel:"GAUYSP",hv:"356300833019",d3:"YQCJ51515151",mk1:"FYMB96232323",u2:"6aa57f515467",u1:"6b085626db6d",myth:"639313907301241472",bdrg:"639313906495774464",atl:"639313909093524096"};
 const PH={K:"img/katie.jpg",A:"img/albert.jpg",Ja:"img/nonna.jpg",Js:"img/jason.jpg",M:"img/mutaz.jpg",L:"img/london.jpg",B:"img/bowie.jpg"};
 const PEOPLE={K:["Katie","#ff4f9a"],A:["Albert","#3d5afe"],Ja:["Nonna","#8b3ffc"],Js:["Jason","#10a99b"],M:["Mutaz","#1f9bea"],L:["London","#ff7a1a","8"],B:["Bowie","#e0a400","5"]};
@@ -583,10 +583,10 @@ const vimg=(k,w)=>VIMG[k]?"https://commons.wikimedia.org/wiki/Special:FilePath/"
 const vtag=(k,cls,w,st)=>VIMG[k]?`<img class="${cls||""}" src="${vimg(k,w)}" alt="" loading="lazy"${st?` style="${st}"`:""} onerror="this.remove()">`:"";
 const DAYS=[
  {id:"17",dow:"Thu",title:"Sleepover at Jason's",kind:"Night before",lead:"Jason",col:"#3d5afe",ev:[
-  ["20:00","Evening","Night at Jason's","Bags packed, alarms set: we leave at 5:45 AM.","rest"]]},
+  ["20:00","Evening","Night at Jason's","Bags packed, alarms set: the taxi comes at 4:45 AM.","rest"]]},
  {id:"18",dow:"Fri",title:"Fly in + Epcot evening",kind:"Arrival day",col:"#3d5afe",
   note:"<b>Dinner with a view of Luminous!</b> Test Track and Soarin' first, Spice Road Table at 6:50 PM, Ratatouille after dinner, then the fireworks at 9:15. Late night before a 6:45 AM start, so nap this afternoon.",ev:[
-  ["05:45","5:45 AM","Leave Jason's for DCA","Adjust for the drive; the flight boards around 7:30.","travel"],
+  ["04:45","4:45 AM","Taxi from Jason's to DCA","Be ready at the door. The flight boards around 7:30.","travel"],
   ["07:59","7:59 AM","AA 1983 · DCA → MCO","Both bookings on the same flight.","travel",["Lands 10:37"]],
   ["10:37","10:37 AM","Land at MCO, bags, ride for 6","Six of us until Mutaz arrives in the evening: an Uber XL seats 6, or book a van. Bring Bowie's booster if he uses one.","move"],
   ["11:45","~11:45 AM","Arrive at the Waldorf, drop bags","Rooms may not be ready until the afternoon.","travel"],
@@ -1796,7 +1796,7 @@ const installed=()=>{try{return navigator.standalone||matchMedia("(display-mode:
 const stepsHTML=()=>isIOS?`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Safari</b></span></li><li><span>Tap the <b>Share</b> button (square with an arrow ↑)</span></li><li><span>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b></span></li></ol>`
  :`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Chrome</b></span></li><li><span>Tap the <b>⋮</b> menu at the top right</span></li><li><span>Tap <b>Add to Home screen</b> or <b>Install app</b></span></li></ol>`;
 // updates: the app checks version.json when opened or brought back; a newer version shows what changed and reloads on tap
-const APPV="2026-12-15b",APPNOTES=["New in Info: Access & quiet spots, with the Disney access guide, DAS steps and quiet places in each Disney park."];
+const APPV="2026-12-17a",APPNOTES=["Fri 18: the taxi to the airport comes at 4:45 AM (not 5:45)."];
 function showUpd(notes,ready){if(gtOn)return;$("#upd-h").textContent=ready?"Update ready":"What's new";$("#upd-s").textContent=ready?"Tap Update now to load the latest plan.":"The app was just updated.";
   $("#upd-l").innerHTML=(notes||[]).map(n=>`<li>${esc(n)}</li>`).join("");$("#upd-ok").textContent=ready?"Update now":"Got it";$("#upd-ok").dataset.ready=ready?1:"";$("#upd").hidden=false}
 let updBusy=false;function checkUpd(){if(updBusy||location.protocol!=="https:"||!navigator.onLine)return;updBusy=true;
