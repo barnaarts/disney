@@ -2007,7 +2007,7 @@ const GALAXY={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style
    <div class="gx-o" id="gxo"></div>`;
   const c=$("#gxc"),g=c.getContext("2d"),dpr=Math.min(2,devicePixelRatio||1),TAU=Math.PI*2,R=Math.random,lerp=(a,b,k)=>a+(b-a)*k;
   let W=300,H=500,S=1,mode="menu",run=false,lives=4,score=0,T=0,last=0,wave=0,left=0,gap=0,boss=null,foes=[],shots=[],bolts=[],lava=[],bits=[],rings=[],stars=[],SKY,DECK,ban=null,hurt=0,shake=0,endAt=0,won=false,
-    p={x:0,tx:0,y:0,ty:0,tilt:0,z:1,small:0,sh:0},fx=[],tick=0,firing=false,nextF=0,drag=null,k={x:0,y:0,a:-Math.PI/2,f:-Math.PI/2,sw:0,nx:0,sd:1,bd:1,blk:0,loop:0,cd:0},next=0,roll=0,L=1,gun="basic",oldGun="basic",morph=-9,gifts=[],planets=[],SPR=[],ROOM={x0:5,y0:5,x1:0,y1:0},joy={x:0,y:0,id:null},sinceGift=0;
+    p={x:0,tx:0,y:0,ty:0,tilt:0,z:.7,small:0,sh:0},fx=[],tick=0,firing=false,nextF=0,drag=null,k={x:0,y:0,a:-Math.PI/2,f:-Math.PI/2,sw:0,nx:0,sd:1,bd:1,blk:0,loop:0,cd:0},next=0,roll=0,L=1,gun="basic",oldGun="basic",morph=-9,gifts=[],planets=[],SPR=[],ROOM={x0:5,y0:5,x1:0,y1:0},joy={x:0,y:0,id:null},sinceGift=0;
   const NL=6,old=store.get("galaxy",null),sv=Object.assign({ship:1,saber:1},old&&old.lv?{ship:Math.min(NL,old.lv+(old.ship?1:0)),saber:Math.min(NL,old.lv+(old.saber?1:0))}:{},store.get("galaxy2",{})),save=()=>store.set("galaxy2",sv),hard=()=>1+(L-1)*.12;
   // each level: sky, clouds, planet colours, ships, droids, the boss of each battle, room colours
   const LEV=[
@@ -2135,7 +2135,7 @@ const GALAXY={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style
     overlay(`<div class="gx-t">Save the<br>Galaxy</div><div class="gx-cs">${card("ship",NAME.ship)}${card("saber",NAME.saber)}</div>`);art()};
   const levels=m=>{overlay(`<div class="gx-t sm">${NAME[m]}</div><div class="gx-ls">${LEV.map((l,i)=>{const lk=i+1>sv[m];return`<button data-go="${m}" data-l="${i+1}" ${lk?"disabled":""} aria-label="Level ${i+1}${lk?", locked":""}" style="background:radial-gradient(circle at 30% 25%,${l.pl[0][0]},${l.pl[0][1]} 45%,${l.pl[0][2]})">${lk?"🔒":i+1}</button>`}).join("")}</div><button class="g-btn gx-alt" data-go="menu">Back</button>`)};
   const go=(m,l)=>{mode=m;L=l||sv[m];BTN.forEach(s=>$(s).hidden=s!=="#gxh"&&(s==="#gxf")!==(m==="ship"));lives=4;score=0;wave=0;left=0;gap=0;boss=null;foes=[];shots=[];bolts=[];lava=[];gifts=[];fx=[];bits=[];rings=[];sinceGift=0;hurt=T+1;endAt=0;won=false;firing=false;nextF=0;drag=null;next=T+1.6;roll=T+12;setGun("basic");stick(0,0);joy.id=null;
-    size();p.x=p.tx=W/2;p.tilt=0;p.z=1;p.small=0;p.sh=0;Object.assign(k,{x:(ROOM.x0+ROOM.x1)/2,y:(ROOM.y0+ROOM.y1)/2,a:-Math.PI/2,f:-Math.PI/2,sw:0,nx:0,blk:0,loop:0,cd:0});overlay("");pills();run=true;ac();newWave()};
+    size();p.x=p.tx=W/2;p.tilt=0;p.z=.7;p.small=0;p.sh=0;Object.assign(k,{x:(ROOM.x0+ROOM.x1)/2,y:(ROOM.y0+ROOM.y1)/2,a:-Math.PI/2,f:-Math.PI/2,sw:0,nx:0,blk:0,loop:0,cd:0});overlay("");pills();run=true;ac();newWave()};
   const newWave=()=>{wave++;if(wave<=3){left=mode==="ship"?1+wave+(L>3?1:0):4+wave*2+L;say(wave===1?"Level "+L:"Wave "+wave);next=T+1.5}
     else{say("Boss!",1.8);buzz([40,60,40]);const hp=mode==="ship"?34+(L-1)*9:14+(L-1)*3;boss={x:W/2,y:-90*S,hp,max:hp,hit:0,at:T+3,n:0,st:"in",ph:0,f:TH().boss[mode==="ship"?0:1],big:1,vx:0,vy:0,aim:Math.PI/2}}};
   const finish=()=>{endAt=0;const m=mode,other=m==="ship"?"saber":"ship",nb=score&&setBest("galaxy-"+m,score),sc=nb?`New best: ${score}!`:`You beat ${score} · Best ${best("galaxy-"+m)}`,sw=`<button class="g-btn gx-sw" data-go="${other}">${other==="ship"?"Play the ship":"Play the knight"}</button><button class="g-btn gx-alt" data-go="lv-${m}">Levels</button>`;
@@ -2179,7 +2179,7 @@ const GALAXY={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style
   const hurtBossS=(s,d)=>{const b=boss;b.hp-=d;b.hit=T+.07;bits.push({x:s.x,y:s.y,vx:0,vy:40,l:.2,m:.2,c:"#fff",r:6*S});if(b.hp<=0){for(let i=0;i<6;i++){const X=b.x+(R()-.5)*150*S,Y=b.y+(R()-.5)*80*S;later(()=>{boomAt(X,Y,26,FIRE);sBoom()},i*130)}score+=10;boss=null;pills();victory()}};
   const ship=dt=>{const K=hard();
     if(run){const ox=p.x;p.x+=(p.tx-p.x)*Math.min(1,dt*13);p.x=Math.max(34*S,Math.min(W-34*S,p.x));p.y+=(p.ty-p.y)*Math.min(1,dt*13);p.y=Math.max(100*S,Math.min(H-62*S,p.y));p.tilt=lerp(p.tilt,Math.max(-.35,Math.min(.35,(p.x-ox)/Math.max(dt,.001)/900)),Math.min(1,dt*10));
-      if(p.small&&p.small<T){p.small=0;sweep(300,800,.3,"triangle",.1)}p.z=lerp(p.z,p.small?.55:1,Math.min(1,dt*7));
+      if(p.small&&p.small<T){p.small=0;sweep(300,800,.3,"triangle",.1)}p.z=lerp(p.z,p.small?.42:.7,Math.min(1,dt*7));
       if(firing&&T>nextF){nextF=T+GUN[gun].d;shoot()}
       if(!boss&&left>0&&T>next&&foes.length<3){left--;next=T+3;squad()}
       if(!boss&&!left&&!foes.length&&!gap)gap=T+1;if(gap&&T>gap){gap=0;newWave()}}
@@ -2300,11 +2300,17 @@ const GALAXY={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style
   $("#gxk").addEventListener("pointerdown",e=>{const b=e.target.closest("[data-k]");if(!b)return;e.preventDefault();act(b.dataset.k)});
   gbody.querySelectorAll(".gx-f,.gx-k,.gx-z").forEach(b=>b.addEventListener("contextmenu",e=>e.preventDefault()));
   $("#gxo").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;buzz();const q=b.dataset.go;q==="menu"?menu():q.startsWith("lv-")?(menu(),levels(q.slice(3))):mode==="menu"&&!b.dataset.l?levels(q):go(q,+b.dataset.l||0)});
+  // iPhone zooms on a fast double tap unless the touch itself is cancelled; pointer events still come through
+  [c,f,$("#gxk"),jz].forEach(n=>n.addEventListener("touchstart",e=>e.preventDefault(),{passive:false}));
   const held={},keys=e=>{if(!c.isConnected){removeEventListener("keydown",keys);removeEventListener("keyup",keys);return}const d=e.type==="keydown",n={ArrowRight:"right",ArrowLeft:"left",ArrowUp:"up",ArrowDown:"down"," ":"block",l:"loop"}[e.key];if(!n||!run)return;e.preventDefault();held[n]=d;
     if(mode==="ship"){if(n==="block")firing=d;else if(d){if(n==="left"||n==="right")p.tx=Math.max(34,Math.min(W-34,p.tx+(n==="left"?-46:46)));else if(n==="up"||n==="down")p.ty=Math.max(100*S,Math.min(H-62*S,p.ty+(n==="up"?-46:46)))}}
     else if(n==="block"||n==="loop"){if(d&&!e.repeat)act(n)}else{const x=(held.right?1:0)-(held.left?1:0),y=(held.down?1:0)-(held.up?1:0),q=Math.hypot(x,y)||1;stick(x/q,y/q)}};addEventListener("keydown",keys);addEventListener("keyup",keys);
   GALAXY.peek=()=>({mode,run,lives,score,wave,left,foes,bolts,lava,rings,boss,k,p,T,W,H,S,L,won,act,joy,gifts,gun,ROOM,planets,setGun,giftAt,take});
   requestAnimationFrame(t=>{last=t;size();menu();graf=requestAnimationFrame(loop)})}};
+// no double-tap zoom in games: cancel a quick second tap and send its click ourselves
+{let lt=0,sx=0,sy=0;gbox.addEventListener("touchstart",e=>{const q=e.changedTouches[0];sx=q.clientX;sy=q.clientY},{passive:true});
+ gbox.addEventListener("touchend",e=>{const q=e.changedTouches[0],n=Date.now(),quick=n-lt<400;if(Math.hypot(q.clientX-sx,q.clientY-sy)>12){lt=0;return}lt=n;if(!quick||!e.cancelable)return;e.preventDefault();if(!e.target.closest("#gxc,.gx-f,.gx-k,.gx-z,input"))e.target.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,view:window,clientX:q.clientX,clientY:q.clientY}))},{passive:false});
+ gbox.addEventListener("dblclick",e=>e.preventDefault());gbox.addEventListener("gesturestart",e=>e.preventDefault())}
 const GAMES=[SIMON,PIANO,MEMORY,WHO,TALL,FIRST,POP,CHESS,BRICKS,SHARK,PTERO,GALAXY,TTT];
 const GGRAD=["linear-gradient(135deg,#ffd877,#ff7a1a)","linear-gradient(135deg,#8fd3ff,#3a5cf0)","linear-gradient(135deg,#a7f3d0,#10a99b)","linear-gradient(135deg,#ffb3d6,#ff4f9a)","linear-gradient(135deg,#d4b8ff,#8b3ffc)"];
 function gpicker(on){const p=$("#gpick");if(!on){p.hidden=true;return}gbox.style.setProperty("--gth",$(".g-top").offsetHeight+"px");
@@ -2442,7 +2448,7 @@ const installed=()=>{try{return navigator.standalone||matchMedia("(display-mode:
 const stepsHTML=()=>isIOS?`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Safari</b></span></li><li><span>Tap the <b>Share</b> button (square with an arrow ↑)</span></li><li><span>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b></span></li></ol>`
  :`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Chrome</b></span></li><li><span>Tap the <b>⋮</b> menu at the top right</span></li><li><span>Tap <b>Add to Home screen</b> or <b>Install app</b></span></li></ol>`;
 // updates: the app checks version.json when opened or brought back; a newer version shows what changed and reloads on tap
-const APPV="2026-12-19e",APPNOTES=["Space ship: catch weapons, shields, hearts and the mini ship. Watch out for the spiky black ones!", "A wrapped present is a surprise: it can be good or bad.", "The ship keeps its shape and gets a small new part with each weapon."];
+const APPV="2026-12-19f",APPNOTES=["No more zooming in by accident when you tap fast in the games.", "Save the Galaxy: your ship is smaller, so it's easier to dodge."];
 function showUpd(notes,ready){if(gtOn)return;$("#upd-h").textContent=ready?"Update ready":"What's new";$("#upd-s").textContent=ready?"Tap Update now to load the latest plan.":"The app was just updated.";
   $("#upd-l").innerHTML=(notes||[]).map(n=>`<li>${esc(n)}</li>`).join("");$("#upd-ok").textContent=ready?"Update now":"Got it";$("#upd-ok").dataset.ready=ready?1:"";$("#upd").hidden=false}
 let updBusy=false;function checkUpd(){if(updBusy||location.protocol!=="https:"||!navigator.onLine)return;updBusy=true;
