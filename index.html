@@ -1580,9 +1580,9 @@ const SHARK={ico:"🦈",img:"",title:"Hungry shark",start(){
 const PTERO={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style="vertical-align:-.15em"><path d="M25 25 6 8q2 12 8 17-5 0-9 4 9 3 18 1zM27 25 42 6q0 13-6 19l-6 5z" fill="#6a3fb0" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M21 30q5-7 11-5l3-5 2 6 10 6-12 0q-6 6-14-2z" fill="#4c2a86" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><circle cx="36" cy="27.500" r="1.300" fill="#fff"/></svg>`,img:"",title:"Ptero dive",start(){
   gbody.classList.add("fullg");
   gbody.innerHTML=`<canvas id="ptc" style="background:linear-gradient(#ffe9c4,#fff6e0 35%,#cfeef5 60%);touch-action:none"></canvas><div class="gpills"><div class="gpl"><span class="gp" style="background:rgba(58,30,112,.82)" id="pts">🐟 0</span><span class="gp" style="background:rgba(58,30,112,.82)" id="ptl">❤️❤️❤️</span></div><span class="gp" style="background:rgba(58,30,112,.82)" id="ptb">Best ${best("ptero")}</span></div>
-   <div class="gcenter" id="ptm" style="color:#fff;background:rgba(58,30,112,.86);border-radius:22px;padding:14px 16px;width:min(86%,340px);margin:0 auto;box-sizing:border-box">Dive to catch the fish!<br><span style="font-size:17px">Tap the river to dive, or drag to fly.<br>Tap a branch to land on it.<br>Eels chase you and sting when they spark ⚡<br>🦖 Fly to the other side!<br>🌀 Press it to pull in all the fish</span></div><button id="ptw" hidden aria-label="Whirlpool" style="position:absolute;left:50%;top:52px;width:64px;height:64px;margin-left:-32px;border-radius:50%;border:4px solid #fff;background:#0c5fa8;font-size:34px;line-height:1;padding:0;z-index:3;box-shadow:0 4px 16px rgba(0,0,0,.4);cursor:pointer">🌀</button><button class="g-btn gover" id="ptg" hidden>Play again</button>`;
+   <div class="gcenter" id="ptm" style="color:#fff;background:rgba(58,30,112,.86);border-radius:22px;padding:14px 16px;width:min(86%,340px);margin:0 auto;box-sizing:border-box">Dive to catch the fish!<br><span style="font-size:17px">Tap the river to dive, or drag to fly.<br>Tap a branch to land on it.<br>Eels chase you and sting when they spark ⚡<br>🦖 One bite and it's over! Fly away!<br>🌀 Press it to pull in all the fish</span></div><button id="ptw" hidden aria-label="Whirlpool" style="position:absolute;left:50%;top:52px;width:64px;height:64px;margin-left:-32px;border-radius:50%;border:4px solid #fff;background:#0c5fa8;font-size:34px;line-height:1;padding:0;z-index:3;box-shadow:0 4px 16px rgba(0,0,0,.4);cursor:pointer">🌀</button><button class="g-btn gover" id="ptg" style="margin-top:34px" hidden>Play again</button>`;
   const c=$("#ptc"),g=c.getContext("2d"),dpr=Math.min(2,devicePixelRatio||1),L=30;
-  let W=300,H=500,WL=300,BR=[],p,tx=0,ty=0,mode="perch",hold=false,it=[],bits=[],bub=[],score=0,lives=3,run=false,nextS=0,hurt=0,zap=0,under=0,wet=false,food=null,touched=false,whirl=0,wAt=0,wEnd=0,R=null,rexAt=0,quake=0,logs=[];
+  let W=300,H=500,WL=300,BR=[],p,tx=0,ty=0,mode="perch",hold=false,it=[],bits=[],bub=[],score=0,lives=3,run=false,nextS=0,hurt=0,zap=0,under=0,wet=false,food=null,touched=false,whirl=0,wAt=0,wEnd=0,R=null,rexAt=0,quake=0,logs=[],eaten=0;
   // branches grow in from both banks: side, inner tip x, height
   const size=()=>{W=c.clientWidth;H=c.clientHeight;c.width=W*dpr;c.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);WL=H*.6;
     BR=[[0,W*.42,H*.24],[1,W*.58,H*.31],[0,W*.36,H*.42],[1,W*.64,H*.5]].map(([r,t,y])=>({r,t,y,dip:0,v:0,grow:1,back:0}))};
@@ -1593,7 +1593,7 @@ const PTERO={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style=
   const snd=f=>{const a=ac();if(a)f(a.currentTime)};
   const sPlop=()=>snd(t=>{tone(300,.08,"sine",.14,t);tone(170,.12,"sine",.14,t+.05)}),sCatch=()=>snd(t=>{tone(520,.06,"square",.07,t);tone(780,.09,"square",.07,t+.06)}),
     sZap=()=>snd(t=>{for(let i=0;i<7;i++)tone(i%2?1500:240,.045,"sawtooth",.1,t+i*.045)}),sLand=()=>snd(t=>tone(140,.06,"triangle",.14,t));
-  const spawn=()=>{const eels=it.filter(o=>o.eel).length,eel=whirl<performance.now()&&eels<Math.min(5,1+score/10)&&Math.random()<Math.min(.42,.24+score*.004),ltr=Math.random()<.5,deep=Math.random(),sq=!eel&&Math.random()<.14,
+  const spawn=()=>{const eels=it.filter(o=>o.eel).length,eel=whirl<performance.now()&&eels<Math.min(3,1+Math.floor(score/25))&&Math.random()<Math.min(.22,.13+score*.0015),ltr=Math.random()<.5,deep=Math.random(),sq=!eel&&Math.random()<.14,
       sp=(.9+Math.random()*1.3)*(1+Math.min(1.2,score*.014)),top=WL+30,bot=H-42,y=sq?bot-Math.random()*16:top+(bot-top)*deep;
     it.push({eel,sq,x:ltr?-60:W+60,y,y0:y,vx:(ltr?1:-1)*sp*(eel?.8:1),ph:Math.random()*6,r:sq?19:15+Math.random()*6,e:sq?"🦑":["🐟","🐟","🐠"][Math.random()*3|0],cy:Math.random()*3600,jump:!eel&&!sq&&Math.random()<.22?W*(.25+Math.random()*.5):0,vy:0,air:false})};
   const sparking=(o,now)=>whirl<now&&(now+o.cy)%3600>1900,warn=(o,now)=>whirl<now&&(now+o.cy)%3600>1400;
@@ -1626,7 +1626,7 @@ const PTERO={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style=
     [-1,1].forEach(s=>{bone(4.5,[0,-.22],[s*.75,-.83-k],[s*2,-.64-k]);bone(2.5,[s*.75,-.83-k],[s*1.12,.18]);bone(2.5,[s*.75,-.83-k],[s*.5,.2]);dot(s*.75,-.83-k,.12);dot(s*1.35,-.74-k,.09);bone(3.5,[0,.8],[s*.26,1.08],[s*.2,1.4]);bone(3,[s*.2,1.4],[s*.42,1.46]);dot(s*.26,1.08,.09)});
     dot(0,-1.02,.27);bone(5,[0,-1.2],[-.7,-1.52]);bone(5,[.1,-1.06],[1.32,-1.04]);bone(4,[.08,-.82],[1.2,-.84+k]);for(let i=0;i<4;i++)bone(2,[.45+i*.2,-1],[.45+i*.2,-.92]);
     g.fillStyle="#1a0f33";dot(.06,-1.06,.11)};
-  const drawP=now=>{if(zap>now)return;if(hurt>now&&Math.floor(now/90)%2)return;
+  const drawP=now=>{if(zap>now||eaten)return;if(hurt>now&&Math.floor(now/90)%2)return;
     const sp=Math.hypot(p.vx,p.vy),shake=zap>now?(Math.random()-.5)*7:0;g.save();g.translate(p.x+shake,p.y);g.scale(p.dir,1);g.lineJoin="round";g.lineCap="round";
     if(mode==="perch"){const br=Math.sin(now/500)*1.2;
       g.strokeStyle=PC.b;g.lineWidth=3;[-4,5].forEach(x=>{g.beginPath();g.moveTo(x,L*.35);g.lineTo(x+1,L*.75);g.lineTo(x+6,L*.78);g.stroke()});
@@ -1653,16 +1653,18 @@ const PTERO={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style=
   const smash=(b,now)=>{const X=b.r?W:0;b.grow=0;b.back=0;bang(.2);quake=now+300;buzz([30,20,30]);splash((X+b.t)/2,b.y,["#5b3a22","#8a5a35","#2f7d4f"],30,true);
     [.3,.72].forEach(k=>logs.push({x:X+(b.t-X)*k,y:b.y,vx:(Math.random()-.5)*2,vy:-2-Math.random()*2,a:0,va:(Math.random()-.5)*.2,w:Math.abs(b.t-X)*.42}));
     if(mode==="perch"&&p.b===b){home();p.vy=-5}};
-  const bite=now=>{lives--;hurt=now+2200;hold=false;home();food=null;p.vx=(R.r?-1:1)*9;lose();buzz([60,40,60]);splash(p.x,p.y,["#fff","#a987e0","#ff2036"],26)};
+  // one bite swallows the pterodactyl: a second of chewing, then game over
+  const bite=now=>{eaten=now;hurt=now+9e9;hold=false;food=null;mode="home";bang(.3);buzz([80,40,80,40,120]);quake=now+350;splash(p.x,p.y,["#6a3fb0","#a987e0","#fff","#ff2036"],40);snd(t=>{for(let i=0;i<4;i++)tone(150-i*12,.08,"square",.12,t+.25+i*.22)})};
   const rex=now=>{
     if(!R){if(!run||now<rexAt)return;const q=Math.random()<.5?0:1;R={r:q,st:"warn",t:now,k:0,open:0,n:0,s:0,hx:0,hy:0};R.hx=q?W+150:-150;R.hy=H*.3}
     const d=R.r?-1:1,e=now-R.t,set=s=>{R.st=s;R.t=now},hm=[R.r?W*.66:W*.34,H*.27];let T=hm,v=.09;
     if(R.st==="warn"){if(e>R.s*520){R.s++;stomp(now)}if(Math.floor(now/180)%2){g.font="46px serif";g.textAlign="center";g.textBaseline="middle";g.fillText("🦖",R.r?W-44:44,H*.13+60);g.font="900 34px Fredoka,sans-serif";g.fillStyle="#c01020";g.fillText("!",R.r?W-84:84,H*.13+60)}if(e>1700){set("in");roar()}return}
     if(R.st==="in"){R.k=Math.min(1,R.k+.02);R.open=1;if(R.k>=1){R.q=BR.filter(b=>b.r===R.r&&b.grow>0);set("smash")}}
     else if(R.st==="smash"){const b=R.q[0];if(!b){set("hunt");R.n=now+900}else{T=[R.r?W*.8:W*.2,b.y];v=.16;R.open=.7;if(Math.hypot(T[0]-R.hx,T[1]-R.hy)<14){smash(b,now);R.q.shift();R.open=0}}}
+    else if(eaten){T=[R.hx,H*.3];v=.07;R.open=Math.abs(Math.sin((now-eaten)/110))*.45}
     else if(R.st==="hunt"){const lim=x=>R.r?Math.max(W*.5,Math.min(W*.86,x)):Math.min(W*.5,Math.max(W*.14,x)),ly=y=>Math.max(80,Math.min(WL-22,y));
       if(!run||(e>7500&&!R.ph)){set("out");roar()}
-      else if(!R.ph){R.open=.15;T=[lim(p.x-d*95),ly(p.y)];v=.04;if(now>R.n){R.ph="aim";R.at=now+600;snd(t=>tone(90,.45,"sawtooth",.1,t))}}
+      else if(!R.ph){R.open=.15;T=[lim(p.x-d*95),ly(p.y)];v=.04;if(now>R.n){R.ph="aim";R.at=now+800;snd(t=>tone(90,.45,"sawtooth",.1,t))}}
       else if(R.ph==="aim"){R.open=1;T=[lim(p.x-d*110),ly(p.y)];v=.06;if(now<R.at-130)R.aim=[lim(p.x),ly(p.y)];if(now>R.at){R.ph="go";R.at=now+330}}
       else{T=R.aim;v=.3;if(run&&!wet&&hurt<now&&Math.hypot(R.hx-p.x,R.hy-p.y)<36)bite(now);if(now>R.at){R.ph="";R.open=0;R.n=now+850+Math.random()*700;snd(t=>tone(180,.06,"square",.12,t))}}}
     else if(R.st==="out"){R.k-=.018;R.open=.3;if(R.k<=0){BR.forEach(b=>{if(b.grow<=0)b.back=now+2500});R=null;rexAt=now+20000+Math.random()*14000;return}}
@@ -1677,6 +1679,7 @@ const PTERO={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style=
     g.strokeStyle=C2;g.lineWidth=9;g.beginPath();g.moveTo(X+d*52,Y-2);g.lineTo(X+d*76,Y+12+Math.sin(now/120)*4);g.lineTo(X+d*86,Y+2+Math.sin(now/120)*4);g.stroke();
     g.save();g.translate(R.hx,R.hy);g.scale(d,1);
     g.fillStyle="#8a1636";g.beginPath();g.moveTo(-64,0);g.lineTo(2,-4);g.lineTo(-6,6+R.open*26);g.closePath();g.fill();
+    if(eaten&&now-eaten<900){g.save();g.translate(-8,6);g.rotate(Math.sin(now/60)*.25);g.fillStyle=PC.l;g.strokeStyle=PC.d;g.lineWidth=2.5;g.beginPath();g.moveTo(-14,-4);g.lineTo(34,-20);g.lineTo(24,4);g.lineTo(-10,10);g.closePath();g.fill();g.stroke();g.strokeStyle=PC.b;g.lineWidth=3.5;g.beginPath();g.moveTo(-6,8);g.lineTo(10,26);g.lineTo(18,24);g.moveTo(-14,8);g.lineTo(-4,30);g.lineTo(4,30);g.stroke();g.restore()}
     g.save();g.translate(-66,2);g.rotate(R.open*.5);g.fillStyle=C2;g.beginPath();g.moveTo(-22,-6);g.lineTo(62,2);g.lineTo(58,14);g.quadraticCurveTo(20,26,-20,14);g.closePath();g.fill();g.fillStyle="#fff";for(let i=0;i<6;i++){g.beginPath();g.moveTo(14+i*8,1);g.lineTo(18+i*8,-8);g.lineTo(22+i*8,2);g.fill()}g.restore();
     g.fillStyle=C;g.beginPath();g.moveTo(8,0);g.quadraticCurveTo(12,-24,-10,-27);g.lineTo(-40,-32);g.quadraticCurveTo(-58,-50,-84,-38);g.quadraticCurveTo(-112,-18,-92,14);g.lineTo(-62,4);g.closePath();g.fill();
     g.fillStyle="#fff";for(let i=0;i<7;i++){g.beginPath();g.moveTo(-54+i*8.5,0);g.lineTo(-50+i*8.5,11);g.lineTo(-46+i*8.5,0);g.fill()}
@@ -1707,7 +1710,7 @@ const PTERO={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style=
     g.strokeStyle="rgba(255,255,255,.45)";g.lineWidth=1.2;bub.forEach(b=>{b.y-=b.v;g.beginPath();g.arc(b.x,b.y,b.r,0,7);g.stroke()});bub=bub.filter(b=>b.y>WL+8);
     if(run&&now>nextS){nextS=now+Math.max(480,1050-score*11);spawn()}
     // flying: drag to steer, a tap goes there and then home to the nearest branch
-    if(run&&mode!=="perch"&&zap<=now){let X=tx,Y=ty;
+    if(run&&mode!=="perch"&&zap<=now&&!eaten){let X=tx,Y=ty;
       if(wet&&now-under>1500){hold=false;home();X=p.x;Y=WL-70} // out of breath: pops back up
       if(mode==="home"){if(wet){X=p.x+p.dir*14;Y=WL-60}else{const n=nearest();X=n.x;Y=n.y;
         if(Math.hypot(X-p.x,Y-p.y)<9){mode="perch";p.b=n.b;p.vx=p.vy=0;n.b.v=3;sLand();food=null}}}
@@ -1719,7 +1722,7 @@ const PTERO={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style=
     const a=mode==="perch"?0:Math.atan2(p.vy,Math.abs(p.vx)+2.5),bx=p.x+p.dir*Math.cos(a)*L*1.3,by=p.y+Math.sin(a)*L*1.3-4;
     it.forEach(o=>{o.ph+=o.hunt?.16:.08;
       if(o.eel){ // eels hunt: they turn, charge up and chase when the pterodactyl comes close to the water near them
-        o.d=o.d||Math.sign(o.vx);o.sp=o.sp||Math.abs(o.vx);if(whirl>now){o.d=o.x<W/2?-1:1}const dx=p.x-o.x,near=run&&whirl<now&&hurt<now&&mode!=="perch"&&p.y>WL-55&&Math.hypot(dx,p.y-o.y)<(o.hunt?210:160);
+        o.d=o.d||Math.sign(o.vx);o.sp=o.sp||Math.abs(o.vx);if(whirl>now){o.d=o.x<W/2?-1:1}const dx=p.x-o.x,near=run&&!eaten&&whirl<now&&hurt<now&&mode!=="perch"&&p.y>WL-55&&Math.hypot(dx,p.y-o.y)<(o.hunt?210:160);
         if(near&&!o.hunt&&!warn(o,now))o.cy=1400-now%3600+3600;
         o.hunt=near;if(near){if(Math.abs(dx)>10)o.d=Math.sign(dx);o.y0+=Math.max(-3,Math.min(3,p.y-o.y0));o.y0=Math.max(WL+20,Math.min(H-40,o.y0))}
         o.vx+=(o.d*(near?Math.min(3.6,2.3+score*.02):whirl>now?3:o.sp)-o.vx)*.1;o.f=(o.f??o.d)+(o.d-(o.f??o.d))*.14}
@@ -1730,7 +1733,7 @@ const PTERO={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style=
       else if(o.air){o.vy+=.17;o.y+=o.vy;if(o.vy>0&&o.y>WL+8){o.air=false;splash(o.x,WL,["#fff","#bfe9ff"],8,true)}}
       else{o.y+=((Math.max(o.y0,WL+30))-o.y)*.05+Math.sin(o.ph)*.4}}
       o.eel?drawEel(o,now):drawFish(o);
-      if(!run||zap>now)return;
+      if(!run||zap>now||eaten)return;
       if(o.eel){if(hurt<now&&sparking(o,now)&&[0,2,4,6].some(k=>{const q=eelPt(o,k);return Math.hypot(q[0]-p.x,q[1]-p.y)<L*.5+11||Math.hypot(q[0]-bx,q[1]-by)<17})){
           lives--;zap=now+900;hurt=now+2400;hold=false;home();food=null;sZap();lose();buzz([60,40,60]);splash(p.x,p.y,["#ffe14d","#fff"],26)}return}
       if(mode==="perch"||Math.min(Math.hypot(o.x-bx,o.y-by),Math.hypot(o.x-p.x,o.y-p.y))>o.r+L*.42)return;
@@ -1743,15 +1746,16 @@ const PTERO={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style=
       g.save();g.translate(x+(Math.random()-.5)*6,y+(Math.random()-.5)*6);g.scale(p.dir*1.35,1.35);SK(now);g.restore()}
     bits.forEach(b=>{b.vy+=b.g;b.x+=b.vx;b.y+=b.vy;b.l--;g.globalAlpha=Math.max(0,Math.min(1,b.l/22));g.fillStyle=b.c;g.beginPath();g.arc(b.x,b.y,b.r,0,7);g.fill()});g.globalAlpha=1;bits=bits.filter(b=>b.l>0);
     g.restore();
-    if(run&&lives<=0){run=false;$("#ptw").hidden=true;$("#ptm").innerHTML=setBest("ptero",score)?`New best: ${score}! 🐟`:`Oh no! You caught ${score}.`;$("#ptm").style.display="";$("#ptb").textContent="Best "+best("ptero");$("#ptg").hidden=false}
+    if(run&&eaten&&now-eaten>1300){lives=0;lose();pills()}
+    if(run&&lives<=0){run=false;$("#ptw").hidden=true;$("#ptm").innerHTML=(eaten?"The T. rex ate Dino! 🦖<br>":"")+(setBest("ptero",score)?`New best: ${score}! 🐟`:(eaten?`You caught ${score}.`:`Oh no! You caught ${score}.`));$("#ptm").style.display="";$("#ptb").textContent="Best "+best("ptero");$("#ptg").hidden=false}
     graf=requestAnimationFrame(loop)};
   const pt=e=>{const b=c.getBoundingClientRect();tx=e.clientX-b.left;ty=e.clientY-b.top};
   
-  c.addEventListener("pointerdown",e=>{if(!run)return;try{c.setPointerCapture(e.pointerId)}catch(_){}if(!touched){touched=true;$("#ptm").style.display="none"}if(zap>performance.now())return;pt(e);hold=true;mode="fly"});
+  c.addEventListener("pointerdown",e=>{if(!run)return;try{c.setPointerCapture(e.pointerId)}catch(_){}if(!touched){touched=true;$("#ptm").style.display="none"}if(eaten||zap>performance.now())return;pt(e);hold=true;mode="fly"});
   c.addEventListener("pointermove",e=>{if(hold)pt(e)});
   const up=()=>{if(!hold)return;hold=false;mode="go"};
   c.addEventListener("pointerup",up);c.addEventListener("pointercancel",up);
-  const go=()=>{size();p={x:W*.28,y:0,vx:0,vy:0,dir:1,b:BR[0]};p.y=BR[0].y-L*.75;mode="perch";hold=false;it=[];bits=[];score=0;lives=3;hurt=0;zap=0;wet=false;food=null;nextS=0;whirl=0;wEnd=0;R=null;logs=[];quake=0;wAt=performance.now()+12000+Math.random()*6000;rexAt=performance.now()+20000+Math.random()*8000;$("#ptw").hidden=true;run=true;pills();$("#ptg").hidden=true};
+  const go=()=>{size();p={x:W*.28,y:0,vx:0,vy:0,dir:1,b:BR[0]};p.y=BR[0].y-L*.75;mode="perch";hold=false;it=[];bits=[];score=0;lives=3;hurt=0;zap=0;wet=false;food=null;nextS=0;eaten=0;whirl=0;wEnd=0;R=null;logs=[];quake=0;wAt=performance.now()+12000+Math.random()*6000;rexAt=performance.now()+20000+Math.random()*8000;$("#ptw").hidden=true;run=true;pills();$("#ptg").hidden=true};
   $("#ptg").onclick=()=>{buzz();touched=true;$("#ptm").style.display="none";go()};
   requestAnimationFrame(()=>{go();graf=requestAnimationFrame(loop)})}};
 const TTT={ico:"⭕",img:"",title:"Tres en raya",start(){
@@ -2000,7 +2004,7 @@ const installed=()=>{try{return navigator.standalone||matchMedia("(display-mode:
 const stepsHTML=()=>isIOS?`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Safari</b></span></li><li><span>Tap the <b>Share</b> button (square with an arrow ↑)</span></li><li><span>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b></span></li></ol>`
  :`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Chrome</b></span></li><li><span>Tap the <b>⋮</b> menu at the top right</span></li><li><span>Tap <b>Add to Home screen</b> or <b>Install app</b></span></li></ol>`;
 // updates: the app checks version.json when opened or brought back; a newer version shows what changed and reloads on tap
-const APPV="2026-12-18d",APPNOTES=["New game: Ptero dive! Dive from the branches to catch fish, and watch out for the electric eels and the T. rex! Press 🌀 to pull in all the fish.","Hungry shark: the shark grows faster, and you can swim across the monsters. Only their mouths bite.","Monsters now rise from the deep too.","The family faces have stick bodies: eat them bite by bite!"];
+const APPV="2026-12-18e",APPNOTES=["New game: Ptero dive! Dive from the branches to catch fish, and watch out for the electric eels and the T. rex! Press 🌀 to pull in all the fish.","Hungry shark: the shark grows faster, and you can swim across the monsters. Only their mouths bite.","Monsters now rise from the deep too.","The family faces have stick bodies: eat them bite by bite!"];
 function showUpd(notes,ready){if(gtOn)return;$("#upd-h").textContent=ready?"Update ready":"What's new";$("#upd-s").textContent=ready?"Tap Update now to load the latest plan.":"The app was just updated.";
   $("#upd-l").innerHTML=(notes||[]).map(n=>`<li>${esc(n)}</li>`).join("");$("#upd-ok").textContent=ready?"Update now":"Got it";$("#upd-ok").dataset.ready=ready?1:"";$("#upd").hidden=false}
 let updBusy=false;function checkUpd(){if(updBusy||location.protocol!=="https:"||!navigator.onLine)return;updBusy=true;
