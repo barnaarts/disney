@@ -536,16 +536,16 @@ const routes=n=>n.routes.filter(r=>r.up).length;
 const OPT=window.RACE_PEER||{};
 // direct link, helps when both phones share a Wi-Fi that allows it
 function direct(n,code,onMsg){const r={name:"direct",up:false,send(s){if(!r.up)return false;try{r.k.send(s);return true}catch(e){return false}},close(){r.up=false;try{r.p&&r.p.destroy()}catch(e){}}};const use=k=>{k.on("open",()=>{r.k=k;r.up=true});k.on("data",s=>{try{onMsg(JSON.parse(s),r)}catch(e){}});k.on("close",()=>{if(r.k===k)r.up=false})};
-  loadPeer().then(()=>{if(net!==n)return;const id="bq-race-transport-"+code;r.p=n.host?new Peer(id,OPT):new Peer(OPT);r.p.on("error",()=>{});if(n.host)r.p.on("connection",use);else r.p.on("open",()=>use(r.p.connect(id,{reliable:true,serialization:"json"})))}).catch(()=>{});return r}
+  loadPeer().then(()=>{if(net!==n)return;const id="bq-race-transport-"+code;r.p=n.host?new Peer(id,OPT):new Peer(OPT);const call=()=>{if(net===n&&!n.ready&&!r.up)use(r.p.connect(id,{reliable:true,serialization:"json"}))};r.p.on("error",e=>{if(e.type==="peer-unavailable")setTimeout(call,2500)});r.p.on("disconnected",()=>{r.on=false;if(net===n&&!n.ready)setTimeout(()=>{try{r.p.reconnect()}catch(e){}},2000)});r.p.on("open",()=>{r.on=true;if(!n.host)call()});if(n.host)r.p.on("connection",use)}).catch(()=>{});return r}
 function link(host,code){leave();const n=net={host,code,id:uid(),routes:[],ready:false,route:null,peer:null,heard:Date.now(),t0:Date.now()};
   const got=(e,r)=>{if(net!==n||!e||typeof e.f!=="string"||e.f===n.id)return;
     if(e.hi&&n.host){if(n.peer&&n.peer!==e.f)return;const first=!n.peer;n.peer=e.f;n.heard=Date.now();if(!n.route)n.route=r;r.send(JSON.stringify({f:n.id,ok:e.f,v:sv.cur}));if(first){n.veh=okV(e.v);n.ready=true;SFX.buy();worlds()}return}
     if(e.ok&&!n.host){if(e.ok!==n.id||n.ready)return;n.peer=e.f;n.route=r;n.ready=true;n.heard=Date.now();SFX.buy();waiting();return}
     if(e.f===n.peer&&e.m&&typeof e.m==="object"){n.heard=Date.now();if((e.m.t==="s"||e.m.t==="o"||e.m.t==="a")&&e.r!==raceId)return;try{recv(e.m)}catch(_){}}};
   const a=TOPIC+code+"/h",b=TOPIC+code+"/g";for(const u of RELAYS)n.routes.push(relay(u,host?a:b,host?b:a,got));n.routes.push(direct(n,code,got));
-  n.iv=setInterval(()=>{if(net!==n)return clearInterval(n.iv);const up=routes(n),age=Date.now()-n.t0;
+  n.iv=setInterval(()=>{if(net!==n)return clearInterval(n.iv);const open=routes(n),up=open||(n.routes.some(r=>r.on)?1:0),age=Date.now()-n.t0;
     if(!n.ready){if(host){if(up&&$("#code").textContent!==code)$("#code").textContent=code;$("#tws").textContent=up?"Waiting for the other phone…":"Looking for internet…";if(!up&&age>15000)return two("No internet link. Check Wi-Fi or mobile data and try again.")}
-      else{const s=JSON.stringify({f:n.id,hi:1,v:sv.cur});n.routes.forEach(r=>r.send(s));$("#tws").textContent=up?"Looking for race "+code+"…":"Looking for internet…";if(age>25000)return two(up?"Nobody answered on "+code+". Keep the number showing on the other phone and try again. ("+up+" links open)":"No internet link. Check Wi-Fi or mobile data and try again.")}return}
+      else{const s=JSON.stringify({f:n.id,hi:1,v:sv.cur});n.routes.forEach(r=>r.send(s));$("#tws").textContent=up?"Looking for race "+code+"…":"Looking for internet…";if(age>25000)return two(up?"Nobody answered on "+code+". Keep the number showing on the other phone and try again. ("+open+" links open)":"No internet link. Check Wi-Fi or mobile data and try again.")}return}
     if(document.hidden){n.heard=Date.now();return}
     n.k=(n.k||0)+1;if(n.k%3===0)send({t:"p"});if(n.go&&Date.now()-n.go.at<9000)send(n.go.m);if(Date.now()-n.heard>12000)gone()},600)}
 function gone(){const r=st==="race"&&!$("#res").dataset.on,q=!!$("#res").dataset.on;leave();if(r)say("FRIEND LEFT","#fff",1);else if(q){$("#again").hidden=false;$("#wait").hidden=true}else if(nav[nav.length-1]==="two")two("The other phone left.")}
