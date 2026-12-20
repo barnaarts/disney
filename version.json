@@ -1,7 +1,7 @@
 {
- "v": "2026-12-19l",
+ "v": "2026-12-19m",
  "notes": [
-  "Race Your Transport: press Driver to race from inside your vehicle, and + or - to move the camera closer or higher.",
-  "Orange ramps launch you into the air. Purple presents with a skull are bad, yellow ones are good!"
+  "Race Your Transport: you can pause a race now. Continue or quit from there.",
+  "The track picker shows each world's landscape behind its tracks."
  ]
 }
