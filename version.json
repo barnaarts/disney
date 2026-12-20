@@ -1,7 +1,8 @@
 {
- "v": "2026-12-19l",
+ "v": "2026-12-20a",
  "notes": [
-  "Race Your Transport: press Driver to race from inside your vehicle, and + or - to move the camera closer or higher.",
-  "Orange ramps launch you into the air. Purple presents with a skull are bad, yellow ones are good!"
+  "Race: each world is now one big picture with its two tracks on it, and you can pause a race.",
+  "Game sounds come back after a call or after locking the phone.",
+  "Double tap doesn't zoom in anywhere any more."
  ]
 }

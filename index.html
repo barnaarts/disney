@@ -760,7 +760,10 @@ function buzz(ms){try{if(navigator.vibrate&&navigator.vibrate(ms||10))return}cat
 
 // sound
 let AC=null,NB=null;
-function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}if(AC&&AC.state==="suspended")AC.resume();return AC}
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}if(AC&&AC.state!=="running"){const p=AC.resume();p&&p.catch&&p.catch(()=>{})}return AC}
+// iPhone stops the sound after a call, a lock or another app, and it only restarts inside a tap: check on every tap, and start afresh if it is stuck
+let wkT=0,wkBad=false;function wake(){if(!AC)return;if(wkBad){wkBad=false;try{AC.close()}catch(_){}AC=null;NB=null;ac()}const a=AC;if(!a)return;if(a.state!=="running"){const p=a.resume();p&&p.catch&&p.catch(()=>{})}const t0=a.currentTime;clearTimeout(wkT);wkT=setTimeout(()=>{if(AC===a&&!document.hidden&&(a.state!=="running"||a.currentTime===t0))wkBad=true},450)}
+["touchend","pointerup","click"].forEach(n=>addEventListener(n,wake,{capture:true,passive:true}));addEventListener("pagehide",e=>{if(!e.persisted&&AC){try{AC.close()}catch(_){}AC=null}});
 function tone(f,dur,type,vol,at){const a=ac();if(!a)return;const t=at||a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type||"sine";o.frequency.value=f;
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.2,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+(dur||.25));o.connect(g).connect(a.destination);o.start(t);o.stop(t+(dur||.25)+.05)}
 function sparkle(v){const a=ac();if(!a)return;const t=a.currentTime;v=v||.12;
@@ -2307,10 +2310,11 @@ const GALAXY={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style
     else if(n==="block"||n==="loop"){if(d&&!e.repeat)act(n)}else{const x=(held.right?1:0)-(held.left?1:0),y=(held.down?1:0)-(held.up?1:0),q=Math.hypot(x,y)||1;stick(x/q,y/q)}};addEventListener("keydown",keys);addEventListener("keyup",keys);
   GALAXY.peek=()=>({mode,run,lives,score,wave,left,foes,bolts,lava,rings,boss,k,p,T,W,H,S,L,won,act,joy,gifts,gun,ROOM,planets,setGun,giftAt,take});
   requestAnimationFrame(t=>{last=t;size();menu();graf=requestAnimationFrame(loop)})}};
-// no double-tap zoom in games: cancel a quick second tap and send its click ourselves
-{let lt=0,sx=0,sy=0;gbox.addEventListener("touchstart",e=>{const q=e.changedTouches[0];sx=q.clientX;sy=q.clientY},{passive:true});
- gbox.addEventListener("touchend",e=>{const q=e.changedTouches[0],n=Date.now(),quick=n-lt<400;if(Math.hypot(q.clientX-sx,q.clientY-sy)>12){lt=0;return}lt=n;if(!quick||!e.cancelable)return;e.preventDefault();if(!e.target.closest("#gxc,.gx-f,.gx-k,.gx-z,input"))e.target.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,view:window,clientX:q.clientX,clientY:q.clientY}))},{passive:false});
- gbox.addEventListener("dblclick",e=>e.preventDefault());gbox.addEventListener("gesturestart",e=>e.preventDefault())}
+// no double-tap zoom anywhere: cancel a quick second tap and send its click ourselves
+{let lt=0,sx=0,sy=0;document.addEventListener("touchstart",e=>{const q=e.changedTouches[0];sx=q.clientX;sy=q.clientY},{passive:true});
+ document.addEventListener("touchend",e=>{const q=e.changedTouches[0],n=Date.now(),quick=n-lt<500;if(Math.hypot(q.clientX-sx,q.clientY-sy)>12){lt=0;return}lt=n;const el=e.target;if(!quick||!e.cancelable||e.defaultPrevented||!el.closest||el.closest("input,textarea,select,iframe,video"))return;e.preventDefault();if(!el.closest("#gxc,.gx-f,.gx-k,.gx-z"))el.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,view:window,clientX:q.clientX,clientY:q.clientY}))},{passive:false});
+ document.addEventListener("dblclick",e=>e.preventDefault())}
+ gbox.addEventListener("gesturestart",e=>e.preventDefault());
 const RACE={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style="vertical-align:-.15em"><path d="M3 12l13 2-1 5-11-2z" fill="#ffc53d" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 18l4 5" stroke="#fff" stroke-width="3"/><path d="M8 29Q8 22 18 22H35Q45 23 45 30 42 37 27 37 9 37 8 29z" fill="#2443c9" stroke="#fff" stroke-width="1.8"/><path d="M32 23V13q11 1 12 12z" fill="#9fe8ff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><circle cx="16" cy="37" r="6" fill="#1d1a3a" stroke="#fff" stroke-width="2"/><circle cx="37" cy="37" r="6" fill="#1d1a3a" stroke="#fff" stroke-width="2"/></svg>`,img:"",title:"Race Your Transport",start(){gttl.textContent="Race!";gbody.className="g-body fullg";gbody.innerHTML='<iframe class="gchess" src="race.html" title="Race Your Transport" allow="autoplay"></iframe>'}};
 const GAMES=[RACE,SIMON,PIANO,MEMORY,WHO,TALL,FIRST,POP,CHESS,BRICKS,SHARK,PTERO,GALAXY,TTT];
 const GGRAD=["linear-gradient(135deg,#ffd877,#ff7a1a)","linear-gradient(135deg,#8fd3ff,#3a5cf0)","linear-gradient(135deg,#a7f3d0,#10a99b)","linear-gradient(135deg,#ffb3d6,#ff4f9a)","linear-gradient(135deg,#d4b8ff,#8b3ffc)"];
@@ -2449,7 +2453,7 @@ const installed=()=>{try{return navigator.standalone||matchMedia("(display-mode:
 const stepsHTML=()=>isIOS?`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Safari</b></span></li><li><span>Tap the <b>Share</b> button (square with an arrow ↑)</span></li><li><span>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b></span></li></ol>`
  :`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Chrome</b></span></li><li><span>Tap the <b>⋮</b> menu at the top right</span></li><li><span>Tap <b>Add to Home screen</b> or <b>Install app</b></span></li></ol>`;
 // updates: the app checks version.json when opened or brought back; a newer version shows what changed and reloads on tap
-const APPV="2026-12-19l",APPNOTES=["Race Your Transport: press Driver to race from inside your vehicle, and + or - to move the camera closer or higher.", "Orange ramps launch you into the air. Purple presents with a skull are bad, yellow ones are good!"];
+const APPV="2026-12-20a",APPNOTES=["Race: each world is now one big picture with its two tracks on it, and you can pause a race.", "Game sounds come back after a call or after locking the phone.", "Double tap doesn't zoom in anywhere any more."];
 function showUpd(notes,ready){if(gtOn)return;$("#upd-h").textContent=ready?"Update ready":"What's new";$("#upd-s").textContent=ready?"Tap Update now to load the latest plan.":"The app was just updated.";
   $("#upd-l").innerHTML=(notes||[]).map(n=>`<li>${esc(n)}</li>`).join("");$("#upd-ok").textContent=ready?"Update now":"Got it";$("#upd-ok").dataset.ready=ready?1:"";$("#upd").hidden=false}
 let updBusy=false;function checkUpd(){if(updBusy||location.protocol!=="https:"||!navigator.onLine)return;updBusy=true;

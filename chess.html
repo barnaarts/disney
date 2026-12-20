@@ -293,7 +293,10 @@ const store={get(k,d){try{const v=localStorage.getItem('wac_'+k);return v==null?
 
 /* ---------- sound ---------- */
 let AC=null,muted=store.get('muted',false);
-function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state!=='running'){const p=AC.resume();p&&p.catch&&p.catch(()=>{})}return AC}
+// iPhone stops the sound after a call, a lock or another app, and it only restarts inside a tap: check on every tap, and start afresh if it is stuck
+let wkT=0,wkBad=false;function wake(){if(!AC)return;if(wkBad){wkBad=false;try{AC.close()}catch(_){}AC=null;ac()}const a=AC;if(!a)return;if(a.state!=="running"){const p=a.resume();p&&p.catch&&p.catch(()=>{})}const t0=a.currentTime;clearTimeout(wkT);wkT=setTimeout(()=>{if(AC===a&&!document.hidden&&(a.state!=="running"||a.currentTime===t0))wkBad=true},450)}
+["touchend","pointerup","click"].forEach(n=>addEventListener(n,wake,{capture:true,passive:true}));addEventListener("pagehide",e=>{if(!e.persisted&&AC){try{AC.close()}catch(_){}AC=null}});
 function tone(fr,dur,type='sine',vol=.2,delay=0,to,vib){
   if(muted)return;const a=ac();if(!a)return;const t=a.currentTime+delay;
   const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(fr,t);
@@ -515,6 +518,10 @@ function fit(){const sl=$('bslot'),W=sl.clientWidth,H=sl.clientHeight,slim=H-100
 const fitRO=new ResizeObserver(fit);fitRO.observe($('bslot'));
 mode=mode;$('mWild').setAttribute('aria-pressed',mode==='wild');$('mClassic').setAttribute('aria-pressed',mode==='classic');setVs(vs);
 }
+// no double-tap zoom anywhere: cancel a quick second tap and send its click ourselves
+{let lt=0,sx=0,sy=0;document.addEventListener("touchstart",e=>{const q=e.changedTouches[0];sx=q.clientX;sy=q.clientY},{passive:true});
+ document.addEventListener("touchend",e=>{const q=e.changedTouches[0],n=Date.now(),quick=n-lt<500;if(Math.hypot(q.clientX-sx,q.clientY-sy)>12){lt=0;return}lt=n;const el=e.target;if(!quick||!e.cancelable||e.defaultPrevented||!el.closest||el.closest("input,textarea,select,iframe,video"))return;e.preventDefault();if(true)el.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,view:window,clientX:q.clientX,clientY:q.clientY}))},{passive:false});
+ document.addEventListener("dblclick",e=>e.preventDefault())}
 </script>
 </body>
 </html>
