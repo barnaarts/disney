@@ -2417,18 +2417,34 @@ const TUMBLE={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style
   const tile=(k,x,y,s,t)=>{g.save();g.translate(x+s/2,y+s/2);face(k,s,t);g.restore()};
   const burst=(x,y,k,n)=>{if(calm)n=Math.min(n,3);for(let i=0;i<n;i++){const a=Math.random()*6.3,v=40+Math.random()*190;fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,t:.6,c:k>6?"#fff":COL[k],s:3+Math.random()*4})}};
   const say=(s,x,y,big)=>txt.push({s,x,y,t:1.1,big});
-  const thud=()=>{tone(130,.09,"triangle",.16)},tick=()=>tone(420,.03,"square",.025);
-  const bang=()=>{try{const a=ac(),t=a.currentTime,s=a.createBufferSource(),f=a.createBiquadFilter(),q=a.createGain();s.buffer=noise();f.type="lowpass";f.frequency.value=600;q.gain.setValueAtTime(.45,t);q.gain.exponentialRampToValueAtTime(.0001,t+.6);s.connect(f).connect(q).connect(a.destination);s.start(t);s.stop(t+.65)}catch(e){}buzz([30,20,50])};
+  // ---------- 8-bit sound for Blocks: pulse waves, a stepped bass wave and rough noise, like an old handheld ----------
+  const old8=()=>mode==="blocks",WV={};let NZ=null;
+  const wave8=(a,d)=>{if(WV[d])return WV[d];const n=40,re=new Float32Array(n),im=new Float32Array(n);
+    if(d===0){const q=[...Array(32).keys()].map(i=>Math.round((i<16?i:31-i)/15*7)/3.5-1);for(let h=1;h<n;h++)for(let i=0;i<32;i++)for(let z=0;z<4;z++){const p=2*Math.PI*h*(i+z/4)/32;re[h]+=q[i]*Math.cos(p)/64;im[h]+=q[i]*Math.sin(p)/64}}
+    else for(let h=1;h<n;h++){re[h]=2*Math.sin(2*Math.PI*h*d)/(Math.PI*h);im[h]=2*(1-Math.cos(2*Math.PI*h*d))/(Math.PI*h)}
+    return WV[d]=a.createPeriodicWave(re,im,{disableNormalization:true})};
+  // one note: f can be a list of pitches played as quick steps; the volume falls in steps too
+  const chip=(f,dur,d,vol,at,hold)=>{const a=ac();if(!a)return;const t=Math.max(at||0,a.currentTime+.005),o=a.createOscillator(),q=a.createGain(),L=[].concat(f);o.setPeriodicWave(wave8(a,d));L.forEach((x,i)=>o.frequency.setValueAtTime(x,t+i*dur/L.length));
+    const n=6;for(let i=0;i<n;i++)q.gain.setValueAtTime(vol*(hold?(i<n-1?1:.5):1-i/n),t+i*dur/n);q.gain.setValueAtTime(0,t+dur);o.connect(q).connect(a.destination);o.start(t);o.stop(t+dur+.01)};
+  const hiss8=(dur,rate,vol,at,to)=>{const a=ac();if(!a)return;if(!NZ){NZ=a.createBuffer(1,a.sampleRate,a.sampleRate);const b=NZ.getChannelData(0);let l=0x7fff,v=0;for(let i=0;i<b.length;i++){if(i%6===0){const x=(l^(l>>1))&1;l=(l>>1)|(x<<14);v=l&1?.8:-.8}b[i]=v}}
+    const t=Math.max(at||0,a.currentTime+.005),s=a.createBufferSource(),q=a.createGain(),n=6;s.buffer=NZ;s.loop=true;for(let i=0;i<n;i++){s.playbackRate.setValueAtTime(rate+((to||rate)-rate)*i/(n-1),t+i*dur/n);q.gain.setValueAtTime(vol*(1-i/n),t+i*dur/n)}s.connect(q).connect(a.destination);s.start(t);s.stop(t+dur)};
+  const snd=(f,dur,type,vol,at)=>old8()?chip(f,dur,type==="square"?.25:.5,Math.min(.08,vol*.45),at):tone(f,dur,type,vol,at);
+  const sUp=()=>old8()?chip([523,659,784,1047,1319,1568],.42,.25,.07,0,1):chime(),sWin=()=>old8()?chip([523,784,1047,659,988,1319,784,1175,1568,2093],.7,.125,.08,0,1):sparkle();
+  const sBad=()=>old8()?chip([147,139,131],.24,.5,.07,0,1):buzzer(),sLose=()=>{if(!old8())return lose();chip([523,494,466,440,415,392,370,349,330,311,294,262,196,131],1.1,.5,.07,0,1);buzz([30,40,30])};
+  const thud=()=>{if(old8()){hiss8(.09,.35,.13);chip([165,110,82],.08,.5,.07);return}snd(130,.09,"triangle",.16)},tick=()=>snd(420,.03,"square",.025);
+  const bang=()=>{if(old8()){hiss8(.7,.6,.22,0,.08);chip([220,175,131,98,73,55],.4,.5,.07);buzz([30,20,50]);return}try{const a=ac(),t=a.currentTime,s=a.createBufferSource(),f=a.createBiquadFilter(),q=a.createGain();s.buffer=noise();f.type="lowpass";f.frequency.value=600;q.gain.setValueAtTime(.45,t);q.gain.exponentialRampToValueAtTime(.0001,t+.6);s.connect(f).connect(q).connect(a.destination);s.start(t);s.stop(t+.65)}catch(e){}buzz([30,20,50])};
   // ---------- music: Deck the Halls and Jingle Bells, both traditional ----------
   const DECK_A="G4 1.5 F4 .5 E4 1 D4 1 C4 1 D4 1 E4 1 C4 1 D4 .5 E4 .5 F4 .5 D4 .5 E4 1.5 D4 .5 C4 1 B3 1 C4 2 ",DECK_B="D4 1.5 E4 .5 F4 1 D4 1 E4 1.5 F4 .5 G4 1 D4 1 E4 .5 F#4 .5 G4 1 A4 .5 B4 .5 C5 1 B4 1 A4 1 G4 2 ",DECK_C="G4 1.5 F4 .5 E4 1 D4 1 C4 1 D4 1 E4 1 C4 1 A4 .5 A4 .5 A4 .5 A4 .5 G4 1.5 F4 .5 E4 1 D4 1 C4 2 ";
   const JB="E4 1 E4 1 E4 2 E4 1 E4 1 E4 2 E4 1 G4 1 C4 1.5 D4 .5 E4 4 F4 1 F4 1 F4 1.5 F4 .5 F4 1 E4 1 E4 1 E4 .5 E4 .5 ",JB1="E4 1 D4 1 D4 1 E4 1 D4 2 G4 2 ",JB2="G4 1 G4 1 F4 1 D4 1 C4 4 ";
   const BASS="CCCCGCGC"+"CCCCGCGC"+"GGCGCGDG"+"CCCCFCGC"+"CCCCCCCC"+"FFCCDGGG"+"CCCCCCCC"+"FFCCGGCC";
   const NT={C:0,D:2,E:4,F:5,G:7,A:9,B:11},hz=s=>{const m=s.match(/([A-G])(#?)(\d)/);return 440*2**((NT[m[1]]+(m[2]?1:0)+12*(+m[3]+1)-69)/12)};
   const TUNE=(()=>{const a=(DECK_A+DECK_A+DECK_B+DECK_C+JB+JB1+JB+JB2).trim().split(" ");let b=0;const o=[];for(let i=0;i<a.length;i+=2){o.push([b,hz(a[i]),+a[i+1],0]);b+=+a[i+1]}
-    [...BASS].forEach((n,i)=>{const f=hz(n+(n==="G"?"2":"3"));o.push([i*2,f,.8,1]);o.push([i*2+1,f*1.5,.5,1])});o.sort((x,y)=>x[0]-y[0]);o.len=b;return o})();
+    [...BASS].forEach((n,i)=>{const f=hz(n+(n==="G"?"2":"3"));o.push([i*2,f,.8,1]);o.push([i*2+1,f*1.5,.5,1]);const r4=hz(n+"4"),ch=[1,1.26,1.498,2];for(let z=0;z<8;z++)o.push([i*2+z/4,r4*ch[z%4],.22,2]);[0,1,2,1].forEach((k,z)=>o.push([i*2+z/2,k,0,3]))});o.sort((x,y)=>x[0]-y[0]);o.len=b;return o})();
   let mi=0,mT=0,mb=0;
+  const note8=(e,at,spb,t)=>{const w=Math.max(at,t+.005),v=e[3];if(!old8()){if(v<2)tone(e[1],e[2]*spb*.9,v?"triangle":"square",v?.06:.022,w);return}
+    if(v===0)chip(e[1],e[2]*spb*.92,.25,.04,w,1);else if(v===1)chip(e[1],e[2]*spb*.85,0,.1,w,1);else if(v===2)chip(e[1],e[2]*spb,.125,.013,w);else if(e[1]===0)chip([150,90,55],.07,.5,.05,w);else hiss8(e[1]===1?.03:.09,e[1]===1?1.6:.8,e[1]===1?.02:.045,w)};
   const playMusic=()=>{if(!music||!on||paused)return;const a=ac();if(!a||a.state!=="running")return;const spb=60/Math.min(190,116+level*6),t=a.currentTime;if(mT<t-.3)mT=t+.05;
-    for(let n=0;n<12;n++){const e=TUNE[mi];if(!e){mT+=(TUNE.len-mb)*spb;mb=0;mi=0;continue}const at=mT+(e[0]-mb)*spb;if(at>t+.18)break;tone(e[1],e[2]*spb*.9,e[3]?"triangle":"square",e[3]?.06:.022,Math.max(at,t+.005));mT=at;mb=e[0];mi++}};
+    for(let n=0;n<24;n++){const e=TUNE[mi];if(!e){mT+=(TUNE.len-mb)*spb;mb=0;mi=0;continue}const at=mT+(e[0]-mb)*spb;if(at>t+.18)break;note8(e,at,spb,t);mT=at;mb=e[0];mi++}};
   // ---------- shared rules ----------
   const pills=()=>{$("#tbs").textContent="⭐ "+score;$("#tbl").textContent="Lv "+level;$("#tbh").textContent="❤️ "+hearts;$("#tbh").hidden=mode!=="ramp";$("#tbh").style.display=mode==="ramp"?"":"none";$("#tbm").textContent=music?"🎵":"🔇"};
   const special=()=>{sinceSp++;if(sinceSp>6&&Math.random()<(sinceSp-6)*.09){sinceSp=0;return Math.random()<.5?BOMB:RAIN}return -1};
@@ -2441,28 +2457,28 @@ const TUMBLE={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style
   const pops=(force,n)=>{const S=new Set();let p=0,lines=0,name="";for(let r=0;r<R;r++)if(force.has(r)||G[r].every(k=>k>=0)){lines++;p+=100;for(let x=0;x<C;x++)if(G[r][x]>=0)S.add(r*C+x);const m=same3(G[r]);if(m>2)p+=m===5?500:100}
     for(const[a,b,nm]of[[0,1,""],[1,0,"Up!"],[1,1,"Diagonal!"],[1,-1,"Diagonal!"]])for(let r=0;r<R;r++)for(let x=0;x<C;x++){const k=G[r][x],at=(i)=>{const q=G[r+a*i];return q?q[x+b*i]:undefined};if(!(k>=0&&k<7)||at(-1)===k)continue;let m=1;while(at(m)===k)m++;if(m<3)continue;for(let i=0;i<m;i++)S.add((r+a*i)*C+x+b*i);lines++;p+=[100,250,500][m-3]*(a&&b?2:1);if(nm&&name!=="Diagonal!")name=nm}
     if(!S.size)return false;p*=level*n;score+=p;clr={rows:[],cells:S,lines,n,t:calm?.15:.38};let sx=0,sy=0;S.forEach(q=>{const x=x0+(q%C+.5)*cell,y=y0+(Math.floor(q/C)+.5)*cell;sx+=x;sy+=y;burst(x,y,G[Math.floor(q/C)][q%C],5)});say("+"+p,sx/S.size,sy/S.size,1);const w1=n>1?"Combo ×"+n+"!":name;if(w1)say(w1,W/2,y0-6,1);
-    [523,659,784,1047].slice(0,Math.min(4,lines+n)).forEach((f,i)=>{const a=ac();a&&tone(f*(1+.12*(n-1)),.25,"triangle",.16,a.currentTime+.01+i*.07)});if(n>2||lines>2||force.size)sparkle();buzz(15*Math.min(4,lines+n));return true};
+    [523,659,784,1047].slice(0,Math.min(4,lines+n)).forEach((f,i)=>{const a=ac();a&&snd(f*(1+.12*(n-1)),.25,"triangle",.16,a.currentTime+.01+i*.07)});if(n>2||lines>2||force.size)sWin();buzz(15*Math.min(4,lines+n));return true};
   // dust where something heavy lands: more of it, and a deeper thump, from higher up
   const dust=(cells,h)=>{const low={};cells.forEach(([r,x])=>low[x]=Math.max(low[x]??-1,r));const xs=Object.keys(low).map(Number),mid=xs.reduce((a,b)=>a+b,0)/xs.length,f=Math.min(1,h/9),n=calm?1:2+Math.round(4*f);
     xs.forEach(x=>{for(let i=0;i<n;i++){const s=Math.sign(x-mid+(Math.random()-.5)*.9)||1;fx.push({d:1,x:x0+(x+Math.random())*cell,y:y0+(low[x]+1)*cell-3,vx:s*(25+Math.random()*120)*(.5+f),vy:-(8+Math.random()*48)*(.4+f),t:.5+Math.random()*.4,t0:.9,s:cell*(.16+Math.random()*.2)*(.7+f*.6),c:["#efe6d2","#cfc3a8","#ffffff"][i%3]})}});
     if(!calm)shake=.1+.22*f;puffS(f);buzz(10+Math.round(25*f))};
-  const puffS=v=>{try{const a=ac();if(!a)return;const t=a.currentTime,s=a.createBufferSource(),f=a.createBiquadFilter(),q=a.createGain();s.buffer=noise();f.type="lowpass";f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(120,t+.3);q.gain.setValueAtTime(.12+.25*v,t);q.gain.exponentialRampToValueAtTime(.0001,t+.32);s.connect(f).connect(q).connect(a.destination);s.start(t);s.stop(t+.34);tone(95-25*v,.16,"sine",.18+.15*v)}catch(e){}};
+  const puffS=v=>{if(old8()){hiss8(.16,.5,.07+.1*v,0,.12);chip([196,131,87,65],.12,.5,.05+.03*v);return}try{const a=ac();if(!a)return;const t=a.currentTime,s=a.createBufferSource(),f=a.createBiquadFilter(),q=a.createGain();s.buffer=noise();f.type="lowpass";f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(120,t+.3);q.gain.setValueAtTime(.12+.25*v,t);q.gain.exponentialRampToValueAtTime(.0001,t+.32);s.connect(f).connect(q).connect(a.destination);s.start(t);s.stop(t+.34);snd(95-25*v,.16,"sine",.18+.15*v)}catch(e){}};
   const landed=cells=>{const force=new Set();let boomAt=null;cells.forEach(([r,x,k])=>{G[r][x]=k;if(k===RAIN)force.add(r);if(k===BOMB)boomAt=[r,x]});thud();if(boomAt)blast(...boomAt);
     if(mode==="ramp"){pops(force,1);pills();return}
     const full=[];for(let r=0;r<R;r++)if(force.has(r)||G[r].every(k=>k>=0))full.push(r);
     if(full.length){clr={rows:full,t:calm?.15:.38};let p=[0,100,300,500,800][Math.min(4,full.length)]*level;
-      score+=p;say("+"+p,x0+C*cell/2,y0+(full[0]+.5)*cell,1);[523,659,784,1047].slice(0,full.length+1).forEach((f,i)=>{const a=ac();a&&tone(f,.25,"triangle",.16,a.currentTime+.01+i*.07)});if(full.length>3||force.size)sparkle();buzz(full.length*15);
+      score+=p;say("+"+p,x0+C*cell/2,y0+(full[0]+.5)*cell,1);[523,659,784,1047].slice(0,full.length+1).forEach((f,i)=>{const a=ac();a&&snd(f,.25,"triangle",.16,a.currentTime+.01+i*.07)});if(full.length>3||force.size)sWin();buzz(full.length*15);
       full.forEach(r=>G[r].forEach((k,x)=>{if(k>=0)burst(x0+(x+.5)*cell,y0+(r+.5)*cell,k,4)}))}
     pills()};
-  const endClear=()=>{const n=clr.cells?clr.lines:clr.rows.length,ch=clr.n;if(clr.cells){clr.cells.forEach(q=>G[Math.floor(q/C)][q%C]=-1);for(let x=0;x<C;x++)settle(x)}clr.rows.forEach(r=>{G.splice(r,1);G.unshift(Array(C).fill(-1))});clr=null;rows+=n;const l=1+Math.floor(rows/(mode==="ramp"?5:8));if(l>level){level=l;chime();say("Level "+level+"!",W/2,H*.35,1)}if(ch)pops(new Set(),ch+1);pills()};
-  const over=()=>{on=false;cur=null;const nb=setBest("tb-"+mode+"-"+gd,score);nb&&score?sparkle():lose();later(()=>menu(nb&&score?`🏆 New best: ${score}`:`Game over · ${score} points`),700)};
+  const endClear=()=>{const n=clr.cells?clr.lines:clr.rows.length,ch=clr.n;if(clr.cells){clr.cells.forEach(q=>G[Math.floor(q/C)][q%C]=-1);for(let x=0;x<C;x++)settle(x)}clr.rows.forEach(r=>{G.splice(r,1);G.unshift(Array(C).fill(-1))});clr=null;rows+=n;const l=1+Math.floor(rows/(mode==="ramp"?5:8));if(l>level){level=l;sUp();say("Level "+level+"!",W/2,H*.35,1)}if(ch)pops(new Set(),ch+1);pills()};
+  const over=()=>{on=false;cur=null;const nb=setBest("tb-"+mode+"-"+gd,score);nb&&score?sWin():sLose();later(()=>menu(nb&&score?`🏆 New best: ${score}`:`Game over · ${score} points`),700)};
   // ---------- blocks ----------
   const cellsOf=(p,x=p.x,y=p.y,s=p.s)=>s.map(([a,b])=>[y+b,x+a,p.k]);
   const fits=(p,x,y,s)=>cellsOf(p,x,y,s).every(([r,q])=>q>=0&&q<C&&r<R&&(r<0||G[r][q]<0));
   const draw1=()=>{const sp=special();if(sp>=0)return sp;if(!bag.length)bag=shuffle([0,1,2,3,4,5,6]);return bag.pop()};
   const spawn=()=>{while(next.length<3)next.push(draw1());const k=next.shift(),s=k>6?[[0,0]]:SHAPES[k].map(q=>[...q]),n=k>6?1:SZ[k];cur={k,s,n,x:Math.floor((C-n)/2),y:k===0?-1:0,id:++pid};fallT=0;lockT=0;lockN=0;if(!fits(cur,cur.x,cur.y,cur.s)){over()}};
   const shift=d=>{if(!cur||cur.drop||!fits(cur,cur.x+d,cur.y,cur.s))return false;cur.x+=d;if(lockN++<14)lockT=0;tick();return true};
-  const turn=()=>{if(cur&&cur.drop)return;if(!cur||cur.k>6||cur.k===1){cur&&tick();return}const s=cur.s.map(([a,b])=>[cur.n-1-b,a]);for(const [dx,dy] of [[0,0],[-1,0],[1,0],[0,-1],[-2,0],[2,0],[-1,-1],[1,-1]])if(fits(cur,cur.x+dx,cur.y+dy,s)){cur.s=s;cur.x+=dx;cur.y+=dy;if(lockN++<14)lockT=0;tone(620,.05,"sine",.09);return}};
+  const turn=()=>{if(cur&&cur.drop)return;if(!cur||cur.k>6||cur.k===1){cur&&tick();return}const s=cur.s.map(([a,b])=>[cur.n-1-b,a]);for(const [dx,dy] of [[0,0],[-1,0],[1,0],[0,-1],[-2,0],[2,0],[-1,-1],[1,-1]])if(fits(cur,cur.x+dx,cur.y+dy,s)){cur.s=s;cur.x+=dx;cur.y+=dy;if(lockN++<14)lockT=0;old8()?chip([523,784],.07,.25,.045):snd(620,.05,"sine",.09);return}};
   const ghostY=()=>{let y=cur.y;while(fits(cur,cur.x,y+1,cur.s))y++;return y};
   const lock=()=>{const p=cellsOf(cur);cur=null;if(p.some(q=>q[0]<0)){p.filter(q=>q[0]>=0).forEach(([r,x,k])=>G[r][x]=k);over();return}landed(p)};
   const hard=()=>{if(!cur||cur.drop)return;cur.drop=1;cur.v=9;cur.fy=cur.from=cur.y;sweepD()};
@@ -2474,16 +2490,16 @@ const TUMBLE={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style
   // ---------- ramp ----------
   const speedR=()=>Math.min([3,4.6,6][gd],[1.45,2.1,2.9][gd]*1.09**(level-1)),gapR=()=>Math.max([1.5,1,.75][gd],[3.1,2.2,1.6][gd]*.93**(level-1));
   const moveTo=l=>{l=Math.max(0,Math.min(4,l));if(l!==lane){lane=l;tick()}};
-  const dropR=()=>{if(clr||!held.length){tone(200,.08,"square",.05);return}let r=R-1;while(r>=0&&G[r][lane]>=0)r--;if(r<0){buzzer();say("Full!",x0+(lane+.5)*cell,y0-4);return}const k=held.pop();falls.push({k,x:lane,y:-1.1,to:r,v:4})};
-  const miss=t=>{hearts--;lose();pills();fx.push({x:x0+(t.l+.5)*cell,y:y0-1.2*cell,vx:0,vy:60,t:1,k:t.k});say("Oops!",x0+(t.l+.5)*cell,y0-cell*.6);if(hearts<=0)over()};
+  const dropR=()=>{if(clr||!held.length){snd(200,.08,"square",.05);return}let r=R-1;while(r>=0&&G[r][lane]>=0)r--;if(r<0){sBad();say("Full!",x0+(lane+.5)*cell,y0-4);return}const k=held.pop();falls.push({k,x:lane,y:-1.1,to:r,v:4})};
+  const miss=t=>{hearts--;sLose();pills();fx.push({x:x0+(t.l+.5)*cell,y:y0-1.2*cell,vx:0,vy:60,t:1,k:t.k});say("Oops!",x0+(t.l+.5)*cell,y0-cell*.6);if(hearts<=0)over()};
   let fast=false;
   const stepRamp=dt=>{px+=(lane-px)*Math.min(1,dt*22);
     falls.forEach(f=>{f.v+=50*dt;f.y+=f.v*dt;if(f.y>=f.to){f.done=1}});
     const d=falls.filter(f=>f.done);if(d.length&&!clr){const f=d[0];falls=falls.filter(q=>q!==f);let r=R-1;while(r>=0&&G[r][f.x]>=0)r--;if(r>=0){if(r>1)dust([[r,f.x]],r*1.4);landed([[r,f.x,f.k]])}else held.length<5&&held.push(f.k)}
     if(clr)return;if(fast)dt*=3.2; // the whole belt runs faster while the button is held
     spawnT-=dt;if(spawnT<=0){spawnT=gapR();let l;const reach=[2,3,4][gd];do l=rnd(5);while(Math.abs(l-lastLane)>reach);lastLane=l;const sp=special();tiles.push({k:sp>=0?sp:rnd(5),l,p:0,n:0})}
-    const v=speedR();tiles.forEach(t=>{t.p+=v*dt;const n=Math.floor(t.p);if(n>t.n){t.n=n;if(n<=N)tone(240+t.k*45,.035,"square",.022)}
-      if(t.p>=N&&!t.gone){if(lane===t.l&&held.length<5){t.gone=1;held.push(t.k);tone(700,.07,"sine",.13);buzz(8)}else if(t.p>N+.55){t.gone=1;if(on)miss(t)}}});
+    const v=speedR();tiles.forEach(t=>{t.p+=v*dt;const n=Math.floor(t.p);if(n>t.n){t.n=n;if(n<=N)snd(240+t.k*45,.035,"square",.022)}
+      if(t.p>=N&&!t.gone){if(lane===t.l&&held.length<5){t.gone=1;held.push(t.k);snd(700,.07,"sine",.13);buzz(8)}else if(t.p>N+.55){t.gone=1;if(on)miss(t)}}});
     tiles=tiles.filter(t=>!t.gone)};
   const proj=(u,v,h)=>{const s=.42+.58*v;return[W/2+(u-2.5)*cell*s,beltY+beltH*v*(.55+.45*v)-h*cell*s*.9]};
   const quadTile=(k,p,l,now)=>{const n=Math.floor(p),f=p-n,a=Math.PI*Math.min(1,f*1.25),v0=n/N,len=1/N,m=.06; // rolls over its front edge
@@ -2577,7 +2593,7 @@ function goldSnow(on){cancelAnimationFrame(gsRaf);const c=$("#gsnow"),g=c.getCon
   gsRaf=requestAnimationFrame(loop)}
 function openGames(){if(!gbox.hidden||gtOn)return;gtOn=true;buzz([15,40,15,40,30]);fanfare();
   const o=document.createElement("div");o.className="gt";o.innerHTML="<b>GAME<br>TIME!</b>";document.body.appendChild(o);
-  later(()=>{gbox.hidden=false;document.body.classList.add("g-open");gnext();goldSnow(true)},calm?0:900);
+  later(()=>{gbox.hidden=false;document.body.classList.add("g-open");gexit();goldSnow(true)},calm?0:900);
   setTimeout(()=>o.classList.add("out"),calm?200:1700);setTimeout(()=>{o.remove();gtOn=false},calm?600:2200)}
 function closeGames(){if(gbox.hidden)return;gpicker(false);goldSnow(false);gclear();gbox.classList.remove("imm","gb");gbtn();gbox.hidden=true;document.body.classList.remove("g-open");gbody.innerHTML=""}
 $("#g-x").onclick=()=>{if(gapi&&gapi.play()){gpause();return}buzz();gbox.classList.contains("imm")?gexit():closeGames()};
@@ -2691,7 +2707,7 @@ const installed=()=>{try{return navigator.standalone||matchMedia("(display-mode:
 const stepsHTML=()=>isIOS?`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Safari</b></span></li><li><span>Tap the <b>Share</b> button (square with an arrow ↑)</span></li><li><span>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b></span></li></ol>`
  :`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Chrome</b></span></li><li><span>Tap the <b>⋮</b> menu at the top right</span></li><li><span>Tap <b>Add to Home screen</b> or <b>Install app</b></span></li></ol>`;
 // updates: the app checks version.json when opened or brought back; a newer version shows what changed and reloads on tap
-const APPV="2026-12-22e",APPNOTES=["Every action game has a pause button at the top left now. Tap it, then Resume or Quit.", "Block Tumble: the Blocks game looks like an old green handheld game now."];
+const APPV="2026-12-22f",APPNOTES=["Games now opens on the list of all the games, so you pick what to play.", "Block Tumble: the Blocks game has 8-bit music and sounds, like an old handheld game."];
 function showUpd(notes,ready){if(gtOn)return;$("#upd-h").textContent=ready?"Update ready":"What's new";$("#upd-s").textContent=ready?"Tap Update now to load the latest plan.":"The app was just updated.";
   $("#upd-l").innerHTML=(notes||[]).map(n=>`<li>${esc(n)}</li>`).join("");$("#upd-ok").textContent=ready?"Update now":"Got it";$("#upd-ok").dataset.ready=ready?1:"";$("#upd").hidden=false}
 let updBusy=false;function checkUpd(){if(updBusy||location.protocol!=="https:"||!navigator.onLine)return;updBusy=true;

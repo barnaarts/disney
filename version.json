@@ -1,7 +1,7 @@
 {
- "v": "2026-12-22e",
+ "v": "2026-12-22f",
  "notes": [
-  "Every action game has a pause button at the top left now. Tap it, then Resume or Quit.",
-  "Block Tumble: the Blocks game looks like an old green handheld game now."
+  "Games now opens on the list of all the games, so you pick what to play.",
+  "Block Tumble: the Blocks game has 8-bit music and sounds, like an old handheld game."
  ]
 }
