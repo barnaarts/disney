@@ -2362,7 +2362,8 @@ const TUMBLE={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style
    <div class="tb-k" id="tbk" hidden><button data-k="l" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><button data-k="r" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button><button data-k="t" aria-label="Turn"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5M18 2v5h-5"/></svg></button><button data-k="f" aria-label="Hold to go faster"><svg viewBox="0 0 24 24"><path d="M5 4l7 7 7-7M5 12l7 7 7-7"/></svg></button><button data-k="d" aria-label="Drop"><svg viewBox="0 0 24 24"><path d="M12 3v12M6 10l6 6 6-6M5 21h14"/></svg></button></div>
    <div class="tb-menu" id="tbn"></div>`;
   const c=$("#tbc"),g=c.getContext("2d"),dpr=Math.min(2,devicePixelRatio||1),rnd=n=>Math.random()*n|0;
-  const COL=["#56b4e9","#f0e442","#0072b2","#e69f00","#ffffff","#b5447f","#009e73"],INK=["#0b1030","#0b1030","#fff","#0b1030","#0b1030","#fff","#fff"],BOMB=7,RAIN=8;
+  // the first five are the ramp colours: picked by measuring the difference as seen with normal, red-blind and green-blind eyes
+  const COL=["#809fff","#ff8000","#0000cc","#990000","#ffffff","#b5447f","#009e73"],INK=["#0b1030","#0b1030","#fff","#0b1030","#0b1030","#fff","#fff"],BOMB=7,RAIN=8;
   const SHAPES=[[[0,1],[1,1],[2,1],[3,1]],[[0,0],[1,0],[0,1],[1,1]],[[1,0],[0,1],[1,1],[2,1]],[[1,0],[2,0],[0,1],[1,1]],[[0,0],[1,0],[1,1],[2,1]],[[0,0],[0,1],[1,1],[2,1]],[[2,0],[0,1],[1,1],[2,1]]],SZ=[4,2,3,3,3,3,3];
   const DIFF=["Easy","Normal","Hard"];
   let W=300,H=500,mode="blocks",diff=Math.max(0,Math.min(2,+store.get("tbDiff",0)||0)),music=store.get("tbMusic",true)!==false;
@@ -2413,6 +2414,7 @@ const TUMBLE={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style
     if(k===BOMB){g.fillStyle="#0b0d22";g.fill();g.lineWidth=Math.max(2,s*.09);g.strokeStyle="#fff";g.stroke();g.fillStyle="#fff";g.beginPath();g.arc(-s*.04,s*.07,s*.21,0,7);g.fill();
       g.lineWidth=Math.max(1.5,s*.07);g.beginPath();g.moveTo(s*.1,-s*.09);g.quadraticCurveTo(s*.16,-s*.26,s*.26,-s*.2);g.stroke();g.fillStyle="#f0e442";g.beginPath();g.arc(s*.27,-s*.2,s*(.06+.03*Math.sin((t||0)*14)),0,7);g.fill();return}
     g.fillStyle=COL[k];g.fill();g.fillStyle="rgba(255,255,255,.28)";g.fillRect(-h+s*.12,-h+s*.05,h*2-s*.24,s*.09);g.fillStyle="rgba(0,0,0,.2)";g.fillRect(-h+s*.12,h-s*.12,h*2-s*.24,s*.08);
+    g.lineWidth=Math.max(1.5,s*.06);g.strokeStyle="#fff";g.beginPath();g.roundRect(-h+s*.03,-h+s*.03,h*2-s*.06,h*2-s*.06,s*.14);g.stroke();
     };
   const tile=(k,x,y,s,t)=>{g.save();g.translate(x+s/2,y+s/2);face(k,s,t);g.restore()};
   const burst=(x,y,k,n)=>{if(calm)n=Math.min(n,3);for(let i=0;i<n;i++){const a=Math.random()*6.3,v=40+Math.random()*190;fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,t:.6,c:k>6?"#fff":COL[k],s:3+Math.random()*4})}};
@@ -2532,7 +2534,7 @@ const TUMBLE={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style
         tiles.slice().sort((a,b)=>a.p-b.p).forEach(t=>quadTile(t.k,Math.min(t.p,N+.5),t.l,now));
         // paddle with its stack; the top tile drops first
         const pw=cell*1.12,X=x0+(px+.5)*cell,Y=y0-cell*.34,sh=cell*.26;g.fillStyle="#fff";g.beginPath();g.roundRect(X-pw/2,Y,pw,cell*.17,5);g.fill();
-        held.forEach((k,i)=>{const y=Y-(i+1)*sh,top=i===held.length-1;if(top){tile(k,X-cell*.46,Y-i*sh-cell*.92,cell*.92,now)}else{g.fillStyle=k===BOMB?"#0b0d22":k===RAIN?"#fff":COL[k];g.strokeStyle="#0b1030";g.lineWidth=1.5;g.beginPath();g.roundRect(X-cell*.46,y+1,cell*.92,sh-1.5,3);g.fill();g.stroke();if(k>6){g.save();g.translate(X,y+sh/2);g.fillStyle=g.strokeStyle=k===BOMB?"#fff":k===RAIN?"#0b1030":INK[k];sym(k===BOMB?0:k===RAIN?4:k,sh*1.25);g.restore()}}})}}
+        held.forEach((k,i)=>{const y=Y-(i+1)*sh,top=i===held.length-1;if(top){tile(k,X-cell*.46,Y-i*sh-cell*.92,cell*.92,now)}else{g.fillStyle=k===BOMB?"#0b0d22":k===RAIN?"#fff":COL[k];g.strokeStyle="#fff";g.lineWidth=1.5;g.beginPath();g.roundRect(X-cell*.46,y+1,cell*.92,sh-1.5,3);g.fill();g.stroke();if(k>6){g.save();g.translate(X,y+sh/2);g.fillStyle=g.strokeStyle=k===BOMB?"#fff":k===RAIN?"#0b1030":INK[k];sym(k===BOMB?0:k===RAIN?4:k,sh*1.25);g.restore()}}})}}
     fx=fx.filter(p=>(p.t-=dt)>0);fx.forEach(p=>{if(p.d){p.vx*=1-3.5*dt;p.vy*=1-3*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const q=p.t/p.t0;g.globalAlpha=Math.min(.75,q*.9);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.s*(1.7-q*.9),0,7);g.fill();return}p.vy+=420*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.k!=null){g.globalAlpha=Math.min(1,p.t);tile(p.k,p.x-cell/2,p.y-cell/2,cell,now)}else{g.globalAlpha=Math.min(1,p.t*2);g.fillStyle=p.c;g.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s)}});g.globalAlpha=1;
     txt=txt.filter(p=>(p.t-=dt)>0);g.textAlign="center";g.textBaseline="middle";g.lineJoin="round";txt.forEach(p=>{p.y-=26*dt;g.globalAlpha=Math.min(1,p.t*2);g.font=`700 ${p.big?28:20}px Fredoka,sans-serif`;const tw=g.measureText(p.s).width/2+6,tx=Math.max(tw,Math.min(W-tw,p.x));g.lineWidth=6;g.strokeStyle="#0b1030";g.strokeText(p.s,tx,p.y);g.fillStyle="#fff";g.fillText(p.s,tx,p.y)});g.globalAlpha=1;
     g.restore();graf=gframe(loop)};
@@ -2708,7 +2710,7 @@ const installed=()=>{try{return navigator.standalone||matchMedia("(display-mode:
 const stepsHTML=()=>isIOS?`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Safari</b></span></li><li><span>Tap the <b>Share</b> button (square with an arrow ↑)</span></li><li><span>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b></span></li></ol>`
  :`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Chrome</b></span></li><li><span>Tap the <b>⋮</b> menu at the top right</span></li><li><span>Tap <b>Add to Home screen</b> or <b>Install app</b></span></li></ol>`;
 // updates: the app checks version.json when opened or brought back; a newer version shows what changed and reloads on tap
-const APPV="2026-12-22g",APPNOTES=["Games now opens on the list of all the games, so you pick what to play.", "Block Tumble: the Blocks game has 8-bit music and sounds, like an old handheld game.", "Block Tumble Ramp: the fast button now speeds up only the tile in your paddle's lane."];
+const APPV="2026-12-22h",APPNOTES=["Games now opens on the list of all the games, so you pick what to play.", "Block Tumble: the Blocks game has 8-bit music and sounds, like an old handheld game.", "Block Tumble Ramp: the fast button now speeds up only the tile in your paddle's lane.", "Block Tumble Ramp: new tile colours that are much easier to tell apart."];
 function showUpd(notes,ready){if(gtOn)return;$("#upd-h").textContent=ready?"Update ready":"What's new";$("#upd-s").textContent=ready?"Tap Update now to load the latest plan.":"The app was just updated.";
   $("#upd-l").innerHTML=(notes||[]).map(n=>`<li>${esc(n)}</li>`).join("");$("#upd-ok").textContent=ready?"Update now":"Got it";$("#upd-ok").dataset.ready=ready?1:"";$("#upd").hidden=false}
 let updBusy=false;function checkUpd(){if(updBusy||location.protocol!=="https:"||!navigator.onLine)return;updBusy=true;
