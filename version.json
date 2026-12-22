@@ -1,7 +1,7 @@
 {
- "v": "2026-12-22d",
+ "v": "2026-12-22e",
  "notes": [
-  "Block Tumble Ramp: 3 or more of one colour now pop up, across and diagonally. Hold the purple button to bring the tiles faster!",
-  "Block Tumble Blocks: dropped pieces fall where you can see them, and kick up dust from high up. Plain colours, no more symbols."
+  "Every action game has a pause button at the top left now. Tap it, then Resume or Quit.",
+  "Block Tumble: the Blocks game looks like an old green handheld game now."
  ]
 }

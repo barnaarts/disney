@@ -9,7 +9,7 @@
 <style>
 /* VOICE: short, loud, for kids. COLOUR: you are always blue, everyone else is warm (safe for colour-blind eyes, plus a white ring on the map) */
 :root{--ink:#14163a;--deep:#1a2c95;--blue:#2f6bff;--gold:#ffc53d;--pink:#ff4f9a;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--x:0px}
-:root.em{--x:56px} /* inside the Disney app: room for its X, top left */
+:root.em{--x:56px}:root.em #quit{display:none} /* inside the Disney app: room for its X, top left */
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;background:var(--deep);font-family:Fredoka,system-ui,sans-serif;font-weight:600;color:#fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;touch-action:manipulation}
@@ -66,7 +66,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 <canvas id="c" aria-label="Race"></canvas>
 <div id="hud" hidden><canvas id="mm" aria-label="Map"></canvas><div id="rk"><div id="pos"></div><div id="lap"></div></div>
  <button id="pw" aria-label="Use power"><span id="pwi"></span><b id="pwn"></b></button><button id="jp" aria-label="Jump">Jump</button><button id="nt" aria-label="Nitro"><svg viewBox="-24 -30 48 56"><g stroke="#14163a" stroke-linejoin="round"><path d="M-5-27H5v7H-5z" fill="#c9d0ea" stroke-width="2.500"/><path d="M-12-10Q-12-21 0-21 12-21 12-10V18q0 5-5 5H-7q-5 0-5-5z" fill="#2f6bff" stroke-width="3"/><path d="M-12-4H12V14H-12z" fill="#fff" stroke-width="2"/><path d="M3-3L-6 7h5l-2 6L6 4H1z" fill="#ff4f9a" stroke-width="1"/></g></svg><em></em></button><button id="vw" aria-label="Change view"></button><button id="zp" aria-label="Closer">+</button><button id="zm" aria-label="Higher">−</button><button id="quit" aria-label="Pause"><svg viewBox="0 0 24 24" width="22" height="22" fill="#fff" style="pointer-events:none"><rect x="4" y="3" width="6" height="18" rx="2"/><rect x="14" y="3" width="6" height="18" rx="2"/></svg></button></div>
-<div id="pau" hidden role="dialog" aria-label="Paused"><b id="pat">Paused</b><button class="bt p" id="cont">Continue</button><button class="bt" id="stop">Quit</button></div>
+<div id="pau" hidden role="dialog" aria-label="Paused"><b id="pat">Paused</b><button class="bt p" id="cont">Resume</button><button class="bt" id="stop">Quit</button></div>
 <div class="scr" id="home"><div class="top"><div class="cn"></div><h2></h2><button class="sq" id="snd" aria-label="Sound"></button></div>
  <div style="position:relative;flex:1 1 0;width:100%;display:flex;min-height:0"><div id="hero"></div><h1 id="ttl">Race Your<br>Transport</h1></div>
  <div id="hb"><button class="bt p" id="go">RACE!</button><button class="bt" id="gar">Garage</button><button class="bt" id="tw">Two phones</button></div><span id="vname" hidden></span></div>
@@ -800,7 +800,7 @@ on("#wg",()=>garage());on("#tg",()=>garage());
 const EYES='<svg viewBox="0 0 48 48"><path d="M3 24Q13 10 24 10T45 24Q35 38 24 38T3 24Z" fill="#fff" stroke="#14163a" stroke-width="3"/><circle cx="24" cy="24" r="8" fill="#2f6bff" stroke="#14163a" stroke-width="3"/></svg>',BIRD='<svg viewBox="0 0 48 48"><path d="M3 16Q14 10 24 24Q34 10 45 16Q36 18 30 30L24 40L18 30Q12 18 3 16Z" fill="#fff" stroke="#14163a" stroke-width="3" stroke-linejoin="round"/></svg>',vw=()=>{$("#vw").innerHTML=(sv.view==="fp"?BIRD:EYES)+"<i>"+(sv.view==="fp"?"Above":"Driver")+"</i>"};vw();alt(sv.alt);
 on("#vw",()=>{sv.view=sv.view==="fp"?"top":"fp";save();vw()});on("#zp",()=>alt(sv.alt-1));on("#zm",()=>alt(sv.alt+1));
 on("#quit",()=>setPause(true,true));on("#cont",()=>setPause(false,true));on("#stop",()=>{setPause(false);leave();engineOff();home()});
-const RT=window.RT={got:{},step,draw,get me(){return me},get cars(){return cars},get T(){return T},get net(){return net},set auto(v){autop=v},begin,results,rank,W5,get beast(){return beast},set beast(v){beast=v},addBeast,hurt,get items(){return items},get st(){return st},shotsN:()=>shots.length,throwOil,useNitro,leave,set cnt(v){cnt=v},usePower,jump};
+const RT=window.RT={got:{},step,draw,get me(){return me},get cars(){return cars},get T(){return T},get net(){return net},set auto(v){autop=v},begin,results,rank,W5,get beast(){return beast},set beast(v){beast=v},addBeast,hurt,get items(){return items},get st(){return st},shotsN:()=>shots.length,throwOil,useNitro,leave,setPause,get racing(){return st==="race"&&!doneAt&&!paused},get held(){return paused},set cnt(v){cnt=v},usePower,jump};
 size();home();requestAnimationFrame(t=>{last=t;loop(t)});
 
 // no double-tap zoom anywhere: cancel a quick second tap and send its click ourselves
