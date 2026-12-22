@@ -387,7 +387,7 @@ body.g-open{overflow:hidden;overscroll-behavior:none}
 .tb-k{position:absolute;left:calc(12px + var(--sal));right:calc(12px + var(--sar));bottom:calc(12px + var(--sab));z-index:3;display:flex;justify-content:center;gap:12px}
 .tb-k[hidden],.tb-k [hidden],.tb-menu[hidden]{display:none}
 .tb-k button{flex:1 1 0;max-width:104px;height:70px;border:4px solid #fff;border-radius:22px;background:#2443c9;color:#fff;display:grid;place-items:center;padding:0;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.tb-k [data-k=d]{background:#ffc53d;color:#1d1a3a}.tb-k button.on{transform:scale(.92);background:#fff;color:#2443c9}
+.tb-k [data-k=f]{background:#7a3cdc}.tb-k [data-k=d]{background:#ffc53d;color:#1d1a3a}.tb-k button.on{transform:scale(.92);background:#fff;color:#2443c9}
 .tb-k svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .tb-menu{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:calc(16px + var(--sat)) calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal));background:rgba(10,14,54,.92);color:#fff}
 .tb-msg{font:700 26px var(--fd)}
@@ -1396,30 +1396,6 @@ const WHO={ico:"🕵️",img:"",title:"Who's that?",start(){
       r++;if(r<R){$("#wn").hidden=false;$("#wn").textContent="Next"}else{setBest("who",score);$("#wn").textContent="Play again";$("#wn").hidden=false;r=-1;score=0}})};
   $("#wn").onclick=()=>{buzz();if(r===-1){r=0;$("#ws").textContent=0}round()};round()}};
 
-const TALL={ico:"📏",img:"",title:"Tall enough?",start(){
-  const R=8;let r=0,score=0;const rides=RIDES.filter(x=>x[2]>0);
-  gbody.innerHTML=`<p class="g-msg">Guess if each kid is tall enough for the ride. Heights come from the Rides tab.</p><div class="gq" id="tq"></div><div class="opts" id="to"></div><div class="g-msg" id="tn"></div>
-   <div class="g-score">Question <b id="tr">1</b>/${R} · Score <b id="ts">0</b> · Best <b>${best("tall")}</b></div><button class="g-btn" id="tx" hidden>Next</button>`;
-  const q=()=>{const k=Math.random()<.5?"L":"B",ride=rides[Math.random()*rides.length|0],yes=kids[k]>=ride[2];
-    $("#tq").innerHTML=`Can <span style="color:${PEOPLE[k][1]}">${PEOPLE[k][0]}</span> (${kids[k]}") ride <b>${ride[0]}</b>?`;$("#tn").textContent="";$("#tr").textContent=r+1;$("#tx").hidden=true;
-    $("#to").innerHTML=`<button class="opt" data-a="1">Yes! 🎉</button><button class="opt" data-a="0">Not yet</button>`;
-    $("#to").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(!$("#tx").hidden)return;const ok=(b.dataset.a==="1")===yes;if(ok){score++;win()}else lose();
-      b.classList.add(ok?"right":"wrong");$("#tn").textContent=`${ride[0]} needs ${ride[2]}".`;$("#ts").textContent=score;r++;
-      if(r<R){$("#tx").textContent="Next"}else{setBest("tall",score);$("#tx").textContent="Play again";r=-1;score=0}$("#tx").hidden=false})};
-  $("#tx").onclick=()=>{buzz();if(r===-1){r=0;$("#ts").textContent=0}q()};q()}};
-
-const FIRST={ico:"⏱️",img:"",title:"What comes first?",start(){
-  const R=8;let r=0,score=0;const days=DAYS.filter(d=>d.ev.length>3);
-  gbody.innerHTML=`<p class="g-msg">Two things from the same day. Tap the one that happens first.</p><div class="gq" id="fd"></div><div class="opts" id="fo" style="grid-template-columns:1fr"></div>
-   <div class="g-score">Question <b id="fr">1</b>/${R} · Score <b id="fs">0</b> · Best <b>${best("first")}</b></div><button class="g-btn" id="fx2" hidden>Next</button>`;
-  const q=()=>{const d=days[Math.random()*days.length|0],[i,j]=shuffle([...d.ev.keys()]).slice(0,2),a=d.ev[i],b=d.ev[j],firstIdx=Math.min(i,j);
-    $("#fd").textContent=`${d.dow} ${d.id} Dec · ${d.title}`;$("#fr").textContent=r+1;$("#fx2").hidden=true;
-    $("#fo").innerHTML=[[i,a],[j,b]].map(([k,e])=>`<button class="opt" data-i="${k}">${esc(e[2])}</button>`).join("");
-    $("#fo").querySelectorAll(".opt").forEach(bt=>bt.onclick=()=>{if(!$("#fx2").hidden)return;const ok=+bt.dataset.i===firstIdx;if(ok){score++;win()}else lose();
-      bt.classList.add(ok?"right":"wrong");$("#fo").querySelectorAll(".opt").forEach(x=>{x.textContent+=" · "+d.ev[+x.dataset.i][1]});
-      $("#fs").textContent=score;r++;if(r<R){$("#fx2").textContent="Next"}else{setBest("first",score);$("#fx2").textContent="Play again";r=-1;score=0}$("#fx2").hidden=false})};
-  $("#fx2").onclick=()=>{buzz();if(r===-1){r=0;$("#fs").textContent=0}q()};q()}};
-
 const POP={ico:"🎆",img:"",title:"Firework pop",start(){
   gbody.classList.add("fullg");
   gbody.innerHTML=`<canvas id="popc"></canvas><div class="gpills"><span class="gp" id="pm">⏱ 30</span><span class="gp" id="psc">⭐ 0 · Best ${best("pop")}</span></div>
@@ -2358,12 +2334,12 @@ const GALAXY={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style
  document.addEventListener("touchend",e=>{const q=e.changedTouches[0],n=Date.now(),quick=n-lt<500;if(Math.hypot(q.clientX-sx,q.clientY-sy)>12){lt=0;return}lt=n;const el=e.target;if(!quick||!e.cancelable||e.defaultPrevented||!el.closest||el.closest("input,textarea,select,iframe,video"))return;e.preventDefault();if(!el.closest("#gxc,.gx-f,.gx-k,.gx-z"))el.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,view:window,clientX:q.clientX,clientY:q.clientY}))},{passive:false});
  document.addEventListener("dblclick",e=>e.preventDefault())}
  gbox.addEventListener("gesturestart",e=>e.preventDefault());
-// Block Tumble: two games in one. Blocks = falling shapes, Ramp = catch tumbling tiles on a paddle. Only full rows clear.
-// every kind has its own symbol, and the colours also differ in brightness, so nothing depends on colour alone
-const TUMBLE={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style="vertical-align:-.15em"><g stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M17 5h14v14H17z" fill="#56b4e9"/><path d="M3 29h14v14H3zM17 29h14v14H17z" fill="#f0e442"/><path d="M31 29h14v14H31z" fill="#0072b2"/></g><circle cx="24" cy="12" r="3.5" fill="#10143a"/><path d="M7 36h6M10 33v6M21 36h6M24 33v6" stroke="#10143a" stroke-width="2.4"/><path d="M38 32l4 7h-8z" fill="#fff"/></svg>`,img:"",title:"Block Tumble",start(){
+// Block Tumble: two games in one. Blocks = falling shapes, Ramp = catch tumbling tiles on a paddle. Full rows clear; on the ramp, 3 or more of one colour in any line clear too.
+// plain colours; they also differ a lot in brightness, so they stay apart for colour-blind eyes. Only the bomb and the rainbow block carry a picture
+const TUMBLE={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style="vertical-align:-.15em"><g stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M17 5h14v14H17z" fill="#56b4e9"/><path d="M3 29h14v14H3zM17 29h14v14H17z" fill="#f0e442"/><path d="M31 29h14v14H31z" fill="#0072b2"/></g></svg>`,img:"",title:"Block Tumble",start(){
   gttl.textContent="Tumble!";gbody.classList.add("fullg");
   gbody.innerHTML=`<canvas id="tbc"></canvas><div class="gpills" id="tbp" hidden><div class="gpl"><span class="gp" id="tbs">⭐ 0</span><span class="gp" id="tbl">Lv 1</span><span class="gp" id="tbh">❤️ 5</span></div><div class="gpl"><button class="gp gpb" id="tbm" aria-label="Music"></button><button class="gp gpb" id="tbz" aria-label="Pause"><svg viewBox="0 0 16 16" width="15" height="15" style="vertical-align:-.1em"><path d="M3 2h3.5v12H3zM9.500 2H13v12H9.500z" fill="currentColor"/></svg></button></div></div>
-   <div class="tb-k" id="tbk" hidden><button data-k="l" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><button data-k="r" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button><button data-k="t" aria-label="Turn"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5M18 2v5h-5"/></svg></button><button data-k="d" aria-label="Drop"><svg viewBox="0 0 24 24"><path d="M12 3v12M6 10l6 6 6-6M5 21h14"/></svg></button></div>
+   <div class="tb-k" id="tbk" hidden><button data-k="l" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><button data-k="r" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button><button data-k="t" aria-label="Turn"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5M18 2v5h-5"/></svg></button><button data-k="f" aria-label="Hold to go faster"><svg viewBox="0 0 24 24"><path d="M5 4l7 7 7-7M5 12l7 7 7-7"/></svg></button><button data-k="d" aria-label="Drop"><svg viewBox="0 0 24 24"><path d="M12 3v12M6 10l6 6 6-6M5 21h14"/></svg></button></div>
    <div class="tb-menu" id="tbn"></div>`;
   const c=$("#tbc"),g=c.getContext("2d"),dpr=Math.min(2,devicePixelRatio||1),rnd=n=>Math.random()*n|0;
   const COL=["#56b4e9","#f0e442","#0072b2","#e69f00","#ffffff","#b5447f","#009e73"],INK=["#0b1030","#0b1030","#fff","#0b1030","#0b1030","#fff","#fff"],BOMB=7,RAIN=8;
@@ -2396,7 +2372,7 @@ const TUMBLE={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style
     if(k===BOMB){g.fillStyle="#0b0d22";g.fill();g.lineWidth=Math.max(2,s*.09);g.strokeStyle="#fff";g.stroke();g.fillStyle="#fff";g.beginPath();g.arc(-s*.04,s*.07,s*.21,0,7);g.fill();
       g.lineWidth=Math.max(1.5,s*.07);g.beginPath();g.moveTo(s*.1,-s*.09);g.quadraticCurveTo(s*.16,-s*.26,s*.26,-s*.2);g.stroke();g.fillStyle="#f0e442";g.beginPath();g.arc(s*.27,-s*.2,s*(.06+.03*Math.sin((t||0)*14)),0,7);g.fill();return}
     g.fillStyle=COL[k];g.fill();g.fillStyle="rgba(255,255,255,.28)";g.fillRect(-h+s*.12,-h+s*.05,h*2-s*.24,s*.09);g.fillStyle="rgba(0,0,0,.2)";g.fillRect(-h+s*.12,h-s*.12,h*2-s*.24,s*.08);
-    g.fillStyle=g.strokeStyle=INK[k];sym(k,s)};
+    };
   const tile=(k,x,y,s,t)=>{g.save();g.translate(x+s/2,y+s/2);face(k,s,t);g.restore()};
   const burst=(x,y,k,n)=>{if(calm)n=Math.min(n,3);for(let i=0;i<n;i++){const a=Math.random()*6.3,v=40+Math.random()*190;fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,t:.6,c:k>6?"#fff":COL[k],s:3+Math.random()*4})}};
   const say=(s,x,y,big)=>txt.push({s,x,y,t:1.1,big});
@@ -2420,37 +2396,50 @@ const TUMBLE={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style
   const settle=x=>{const k=[];for(let r=0;r<R;r++)if(G[r][x]>=0)k.push(G[r][x]);for(let r=R-1;r>=0;r--)G[r][x]=k.length?k.pop():-1};
   const blast=(r,x)=>{for(let a=r-1;a<=r+1;a++)for(let b=x-1;b<=x+1;b++)if(a>=0&&a<R&&b>=0&&b<C&&G[a][b]>=0){burst(x0+(b+.5)*cell,y0+(a+.5)*cell,G[a][b],6);G[a][b]=-1;score+=10}
     for(let b=Math.max(0,x-1);b<=Math.min(C-1,x+1);b++)settle(b);shake=.35;bang();say("BOOM!",x0+(x+.5)*cell,y0+(r+.5)*cell,1)};
+  // on the ramp: full rows, plus 3 or more of one colour across, up or diagonal. n counts the chain
+  const pops=(force,n)=>{const S=new Set();let p=0,lines=0,name="";for(let r=0;r<R;r++)if(force.has(r)||G[r].every(k=>k>=0)){lines++;p+=100;for(let x=0;x<C;x++)if(G[r][x]>=0)S.add(r*C+x);const m=same3(G[r]);if(m>2)p+=m===5?500:100}
+    for(const[a,b,nm]of[[0,1,""],[1,0,"Up!"],[1,1,"Diagonal!"],[1,-1,"Diagonal!"]])for(let r=0;r<R;r++)for(let x=0;x<C;x++){const k=G[r][x],at=(i)=>{const q=G[r+a*i];return q?q[x+b*i]:undefined};if(!(k>=0&&k<7)||at(-1)===k)continue;let m=1;while(at(m)===k)m++;if(m<3)continue;for(let i=0;i<m;i++)S.add((r+a*i)*C+x+b*i);lines++;p+=[100,250,500][m-3]*(a&&b?2:1);if(nm&&name!=="Diagonal!")name=nm}
+    if(!S.size)return false;p*=level*n;score+=p;clr={rows:[],cells:S,lines,n,t:calm?.15:.38};let sx=0,sy=0;S.forEach(q=>{const x=x0+(q%C+.5)*cell,y=y0+(Math.floor(q/C)+.5)*cell;sx+=x;sy+=y;burst(x,y,G[Math.floor(q/C)][q%C],5)});say("+"+p,sx/S.size,sy/S.size,1);const w1=n>1?"Combo ×"+n+"!":name;if(w1)say(w1,W/2,y0-6,1);
+    [523,659,784,1047].slice(0,Math.min(4,lines+n)).forEach((f,i)=>{const a=ac();a&&tone(f*(1+.12*(n-1)),.25,"triangle",.16,a.currentTime+.01+i*.07)});if(n>2||lines>2||force.size)sparkle();buzz(15*Math.min(4,lines+n));return true};
+  // dust where something heavy lands: more of it, and a deeper thump, from higher up
+  const dust=(cells,h)=>{const low={};cells.forEach(([r,x])=>low[x]=Math.max(low[x]??-1,r));const xs=Object.keys(low).map(Number),mid=xs.reduce((a,b)=>a+b,0)/xs.length,f=Math.min(1,h/9),n=calm?1:2+Math.round(4*f);
+    xs.forEach(x=>{for(let i=0;i<n;i++){const s=Math.sign(x-mid+(Math.random()-.5)*.9)||1;fx.push({d:1,x:x0+(x+Math.random())*cell,y:y0+(low[x]+1)*cell-3,vx:s*(25+Math.random()*120)*(.5+f),vy:-(8+Math.random()*48)*(.4+f),t:.5+Math.random()*.4,t0:.9,s:cell*(.16+Math.random()*.2)*(.7+f*.6),c:["#efe6d2","#cfc3a8","#ffffff"][i%3]})}});
+    if(!calm)shake=.1+.22*f;puffS(f);buzz(10+Math.round(25*f))};
+  const puffS=v=>{try{const a=ac();if(!a)return;const t=a.currentTime,s=a.createBufferSource(),f=a.createBiquadFilter(),q=a.createGain();s.buffer=noise();f.type="lowpass";f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(120,t+.3);q.gain.setValueAtTime(.12+.25*v,t);q.gain.exponentialRampToValueAtTime(.0001,t+.32);s.connect(f).connect(q).connect(a.destination);s.start(t);s.stop(t+.34);tone(95-25*v,.16,"sine",.18+.15*v)}catch(e){}};
   const landed=cells=>{const force=new Set();let boomAt=null;cells.forEach(([r,x,k])=>{G[r][x]=k;if(k===RAIN)force.add(r);if(k===BOMB)boomAt=[r,x]});thud();if(boomAt)blast(...boomAt);
+    if(mode==="ramp"){pops(force,1);pills();return}
     const full=[];for(let r=0;r<R;r++)if(force.has(r)||G[r].every(k=>k>=0))full.push(r);
     if(full.length){clr={rows:full,t:calm?.15:.38};let p=[0,100,300,500,800][Math.min(4,full.length)]*level;
-      if(mode==="ramp")full.forEach(r=>{const n=same3(G[r]);if(n>2){p+=n===5?500:100;later(()=>say(n+" the same!",W/2,y0-6),120)}});
       score+=p;say("+"+p,x0+C*cell/2,y0+(full[0]+.5)*cell,1);[523,659,784,1047].slice(0,full.length+1).forEach((f,i)=>{const a=ac();a&&tone(f,.25,"triangle",.16,a.currentTime+.01+i*.07)});if(full.length>3||force.size)sparkle();buzz(full.length*15);
       full.forEach(r=>G[r].forEach((k,x)=>{if(k>=0)burst(x0+(x+.5)*cell,y0+(r+.5)*cell,k,4)}))}
     pills()};
-  const endClear=()=>{const n=clr.rows.length;clr.rows.forEach(r=>{G.splice(r,1);G.unshift(Array(C).fill(-1))});clr=null;rows+=n;const l=1+Math.floor(rows/(mode==="ramp"?5:8));if(l>level){level=l;chime();say("Level "+level+"!",W/2,H*.35,1)}pills()};
+  const endClear=()=>{const n=clr.cells?clr.lines:clr.rows.length,ch=clr.n;if(clr.cells){clr.cells.forEach(q=>G[Math.floor(q/C)][q%C]=-1);for(let x=0;x<C;x++)settle(x)}clr.rows.forEach(r=>{G.splice(r,1);G.unshift(Array(C).fill(-1))});clr=null;rows+=n;const l=1+Math.floor(rows/(mode==="ramp"?5:8));if(l>level){level=l;chime();say("Level "+level+"!",W/2,H*.35,1)}if(ch)pops(new Set(),ch+1);pills()};
   const over=()=>{on=false;cur=null;const nb=setBest("tb-"+mode+"-"+gd,score);nb&&score?sparkle():lose();later(()=>menu(nb&&score?`🏆 New best: ${score}`:`Game over · ${score} points`),700)};
   // ---------- blocks ----------
   const cellsOf=(p,x=p.x,y=p.y,s=p.s)=>s.map(([a,b])=>[y+b,x+a,p.k]);
   const fits=(p,x,y,s)=>cellsOf(p,x,y,s).every(([r,q])=>q>=0&&q<C&&r<R&&(r<0||G[r][q]<0));
   const draw1=()=>{const sp=special();if(sp>=0)return sp;if(!bag.length)bag=shuffle([0,1,2,3,4,5,6]);return bag.pop()};
   const spawn=()=>{while(next.length<3)next.push(draw1());const k=next.shift(),s=k>6?[[0,0]]:SHAPES[k].map(q=>[...q]),n=k>6?1:SZ[k];cur={k,s,n,x:Math.floor((C-n)/2),y:k===0?-1:0,id:++pid};fallT=0;lockT=0;lockN=0;if(!fits(cur,cur.x,cur.y,cur.s)){over()}};
-  const shift=d=>{if(!cur||!fits(cur,cur.x+d,cur.y,cur.s))return false;cur.x+=d;if(lockN++<14)lockT=0;tick();return true};
-  const turn=()=>{if(!cur||cur.k>6||cur.k===1){cur&&tick();return}const s=cur.s.map(([a,b])=>[cur.n-1-b,a]);for(const [dx,dy] of [[0,0],[-1,0],[1,0],[0,-1],[-2,0],[2,0],[-1,-1],[1,-1]])if(fits(cur,cur.x+dx,cur.y+dy,s)){cur.s=s;cur.x+=dx;cur.y+=dy;if(lockN++<14)lockT=0;tone(620,.05,"sine",.09);return}};
+  const shift=d=>{if(!cur||cur.drop||!fits(cur,cur.x+d,cur.y,cur.s))return false;cur.x+=d;if(lockN++<14)lockT=0;tick();return true};
+  const turn=()=>{if(cur&&cur.drop)return;if(!cur||cur.k>6||cur.k===1){cur&&tick();return}const s=cur.s.map(([a,b])=>[cur.n-1-b,a]);for(const [dx,dy] of [[0,0],[-1,0],[1,0],[0,-1],[-2,0],[2,0],[-1,-1],[1,-1]])if(fits(cur,cur.x+dx,cur.y+dy,s)){cur.s=s;cur.x+=dx;cur.y+=dy;if(lockN++<14)lockT=0;tone(620,.05,"sine",.09);return}};
   const ghostY=()=>{let y=cur.y;while(fits(cur,cur.x,y+1,cur.s))y++;return y};
   const lock=()=>{const p=cellsOf(cur);cur=null;if(p.some(q=>q[0]<0)){p.filter(q=>q[0]>=0).forEach(([r,x,k])=>G[r][x]=k);over();return}landed(p)};
-  const hard=()=>{if(!cur)return;const y=ghostY();score+=y-cur.y;cur.y=y;shake=.1;buzz(12);lock()};
-  const soft=()=>{if(cur&&fits(cur,cur.x,cur.y+1,cur.s)){cur.y++;fallT=0;return true}return false};
+  const hard=()=>{if(!cur||cur.drop)return;cur.drop=1;cur.v=9;cur.fy=cur.from=cur.y;sweepD()};
+  const sweepD=()=>{const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),q=a.createGain();o.type="sine";o.frequency.setValueAtTime(700,t);o.frequency.exponentialRampToValueAtTime(180,t+.4);q.gain.setValueAtTime(.05,t);q.gain.exponentialRampToValueAtTime(.0001,t+.42);o.connect(q).connect(a.destination);o.start(t);o.stop(t+.44)};
+  const dropping=dt=>{cur.v+=62*dt;cur.fy+=cur.v*dt;const y=ghostY();if(cur.fy<y){cur.y=Math.floor(cur.fy);return}cur.y=y;const h=y-cur.from;score+=h;if(h>2)dust(cellsOf(cur).filter(q=>q[0]>=0),h);lock()};
+  const soft=()=>{if(cur&&!cur.drop&&fits(cur,cur.x,cur.y+1,cur.s)){cur.y++;fallT=0;return true}return false};
   const fallEvery=()=>Math.max([.24,.11,.06][gd],[.95,.7,.42][gd]*.87**(level-1));
-  const stepBlocks=dt=>{if(!cur){spawn();return}if(fits(cur,cur.x,cur.y+1,cur.s)){fallT+=dt;const e=fallEvery();while(cur&&fallT>=e){fallT-=e;if(!soft())break}}else{lockT+=dt;if(lockT>.5)lock()}};
+  const stepBlocks=dt=>{if(!cur){spawn();return}if(cur.drop){dropping(dt);return}if(fits(cur,cur.x,cur.y+1,cur.s)){fallT+=dt;const e=fallEvery();while(cur&&fallT>=e){fallT-=e;if(!soft())break}}else{lockT+=dt;if(lockT>.5)lock()}};
   // ---------- ramp ----------
   const speedR=()=>Math.min([3,4.6,6][gd],[1.45,2.1,2.9][gd]*1.09**(level-1)),gapR=()=>Math.max([1.5,1,.75][gd],[3.1,2.2,1.6][gd]*.93**(level-1));
   const moveTo=l=>{l=Math.max(0,Math.min(4,l));if(l!==lane){lane=l;tick()}};
   const dropR=()=>{if(clr||!held.length){tone(200,.08,"square",.05);return}let r=R-1;while(r>=0&&G[r][lane]>=0)r--;if(r<0){buzzer();say("Full!",x0+(lane+.5)*cell,y0-4);return}const k=held.pop();falls.push({k,x:lane,y:-1.1,to:r,v:4})};
   const miss=t=>{hearts--;lose();pills();fx.push({x:x0+(t.l+.5)*cell,y:y0-1.2*cell,vx:0,vy:60,t:1,k:t.k});say("Oops!",x0+(t.l+.5)*cell,y0-cell*.6);if(hearts<=0)over()};
+  let fast=false;
   const stepRamp=dt=>{px+=(lane-px)*Math.min(1,dt*22);
     falls.forEach(f=>{f.v+=50*dt;f.y+=f.v*dt;if(f.y>=f.to){f.done=1}});
-    const d=falls.filter(f=>f.done);if(d.length&&!clr){const f=d[0];falls=falls.filter(q=>q!==f);let r=R-1;while(r>=0&&G[r][f.x]>=0)r--;if(r>=0)landed([[r,f.x,f.k]]);else held.length<5&&held.push(f.k)}
-    if(clr)return;
+    const d=falls.filter(f=>f.done);if(d.length&&!clr){const f=d[0];falls=falls.filter(q=>q!==f);let r=R-1;while(r>=0&&G[r][f.x]>=0)r--;if(r>=0){if(r>1)dust([[r,f.x]],r*1.4);landed([[r,f.x,f.k]])}else held.length<5&&held.push(f.k)}
+    if(clr)return;if(fast)dt*=3.2; // the whole belt runs faster while the button is held
     spawnT-=dt;if(spawnT<=0){spawnT=gapR();let l;const reach=[2,3,4][gd];do l=rnd(5);while(Math.abs(l-lastLane)>reach);lastLane=l;const sp=special();tiles.push({k:sp>=0?sp:rnd(5),l,p:0,n:0})}
     const v=speedR();tiles.forEach(t=>{t.p+=v*dt;const n=Math.floor(t.p);if(n>t.n){t.n=n;if(n<=N)tone(240+t.k*45,.035,"square",.022)}
       if(t.p>=N&&!t.gone){if(lane===t.l&&held.length<5){t.gone=1;held.push(t.k);tone(700,.07,"sine",.13);buzz(8)}else if(t.p>N+.55){t.gone=1;if(on)miss(t)}}});
@@ -2473,11 +2462,11 @@ const TUMBLE={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style
         g.strokeStyle="rgba(255,255,255,.3)";g.lineWidth=1.5;g.beginPath();for(let i=0;i<=N;i++){g.moveTo(...proj(0,i/N,0));g.lineTo(...proj(5,i/N,0))}g.stroke()}
       well();
       if(mode==="ramp"){g.fillStyle="rgba(255,255,255,.12)";g.fillRect(x0+lane*cell,y0,cell,R*cell)}
-      for(let r=0;r<R;r++)for(let x=0;x<C;x++)if(G[r][x]>=0){const cl=clr&&clr.rows.includes(r);if(cl){const q=Math.max(0,clr.t/.38);tile(G[r][x],x0+x*cell+cell*(1-q)/2,y0+r*cell+cell*(1-q)/2,Math.max(2,cell*q),now)}else tile(G[r][x],x0+x*cell,y0+r*cell,cell,now)}
-      if(clr)clr.rows.forEach(r=>{g.fillStyle=`rgba(255,255,255,${Math.min(.8,clr.t*2)})`;g.fillRect(x0,y0+r*cell,C*cell,cell)});
+      for(let r=0;r<R;r++)for(let x=0;x<C;x++)if(G[r][x]>=0){const cl=clr&&(clr.cells?clr.cells.has(r*C+x):clr.rows.includes(r));if(cl){const q=Math.max(0,clr.t/.38);tile(G[r][x],x0+x*cell+cell*(1-q)/2,y0+r*cell+cell*(1-q)/2,Math.max(2,cell*q),now)}else tile(G[r][x],x0+x*cell,y0+r*cell,cell,now)}
+      if(clr&&clr.cells)clr.cells.forEach(q=>{g.fillStyle=`rgba(255,255,255,${Math.min(.8,clr.t*2)})`;g.fillRect(x0+(q%C)*cell,y0+Math.floor(q/C)*cell,cell,cell)});if(clr)clr.rows.forEach(r=>{g.fillStyle=`rgba(255,255,255,${Math.min(.8,clr.t*2)})`;g.fillRect(x0,y0+r*cell,C*cell,cell)});
       if(mode==="blocks"){
         if(cur){const gy=ghostY();g.lineWidth=2.5;g.strokeStyle="#fff";g.setLineDash([4,3]);cellsOf(cur,cur.x,gy).forEach(([r,x])=>{if(r>=0){g.beginPath();g.roundRect(x0+x*cell+3,y0+r*cell+3,cell-6,cell-6,4);g.stroke()}});g.setLineDash([]);
-          cellsOf(cur).forEach(([r,x,k])=>{if(r>=0)tile(k,x0+x*cell,y0+r*cell,cell,now)})}
+          const fy=cur.drop?Math.max(0,cur.fy-cur.y):0;if(cur.drop&&!calm){const top={};cellsOf(cur).forEach(([r,x])=>top[x]=Math.min(top[x]??99,r));for(const x in top){const y=y0+(top[x]+fy)*cell,l=Math.min(y-y0,cur.v*cell*.09);if(l>4){const q=g.createLinearGradient(0,y-l,0,y);q.addColorStop(0,"rgba(255,255,255,0)");q.addColorStop(1,"rgba(255,255,255,.45)");g.fillStyle=q;g.fillRect(x0+x*cell+3,y-l,cell-6,l)}}}cellsOf(cur).forEach(([r,x,k])=>{if(r>=0)tile(k,x0+x*cell,y0+(r+fy)*cell,cell,now)})}
         const nx=x0+C*cell+14,s=13;g.fillStyle="#fff";g.font="700 14px Fredoka,sans-serif";g.textAlign="center";g.textBaseline="alphabetic";g.fillText("Next",nx+30,y0+12);
         next.slice(0,2).forEach((k,i)=>{const yy=y0+20+i*56;g.fillStyle="rgba(5,8,34,.62)";g.beginPath();g.roundRect(nx,yy,60,48,8);g.fill();const sh=k>6?[[0,0]]:SHAPES[k],q=k>6?26:s,mxx=Math.max(...sh.map(a=>a[0])),mnx=Math.min(...sh.map(a=>a[0])),mxy=Math.max(...sh.map(a=>a[1])),mny=Math.min(...sh.map(a=>a[1]));sh.forEach(([a,b])=>tile(k,nx+30+(a-(mnx+mxx+1)/2)*q,yy+24+(b-(mny+mxy+1)/2)*q,q,now))})
       }else{
@@ -2485,22 +2474,22 @@ const TUMBLE={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style
         tiles.slice().sort((a,b)=>a.p-b.p).forEach(t=>quadTile(t.k,Math.min(t.p,N+.5),t.l,now));
         // paddle with its stack; the top tile drops first
         const pw=cell*1.12,X=x0+(px+.5)*cell,Y=y0-cell*.34,sh=cell*.26;g.fillStyle="#fff";g.beginPath();g.roundRect(X-pw/2,Y,pw,cell*.17,5);g.fill();
-        held.forEach((k,i)=>{const y=Y-(i+1)*sh,top=i===held.length-1;if(top){tile(k,X-cell*.46,Y-i*sh-cell*.92,cell*.92,now)}else{g.fillStyle=k===BOMB?"#0b0d22":k===RAIN?"#fff":COL[k];g.strokeStyle="#0b1030";g.lineWidth=1.5;g.beginPath();g.roundRect(X-cell*.46,y+1,cell*.92,sh-1.5,3);g.fill();g.stroke();g.save();g.translate(X,y+sh/2);g.fillStyle=g.strokeStyle=k===BOMB?"#fff":k===RAIN?"#0b1030":INK[k];sym(k===BOMB?0:k===RAIN?4:k,sh*1.25);g.restore()}})}}
-    fx=fx.filter(p=>(p.t-=dt)>0);fx.forEach(p=>{p.vy+=420*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.k!=null){g.globalAlpha=Math.min(1,p.t);tile(p.k,p.x-cell/2,p.y-cell/2,cell,now)}else{g.globalAlpha=Math.min(1,p.t*2);g.fillStyle=p.c;g.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s)}});g.globalAlpha=1;
+        held.forEach((k,i)=>{const y=Y-(i+1)*sh,top=i===held.length-1;if(top){tile(k,X-cell*.46,Y-i*sh-cell*.92,cell*.92,now)}else{g.fillStyle=k===BOMB?"#0b0d22":k===RAIN?"#fff":COL[k];g.strokeStyle="#0b1030";g.lineWidth=1.5;g.beginPath();g.roundRect(X-cell*.46,y+1,cell*.92,sh-1.5,3);g.fill();g.stroke();if(k>6){g.save();g.translate(X,y+sh/2);g.fillStyle=g.strokeStyle=k===BOMB?"#fff":k===RAIN?"#0b1030":INK[k];sym(k===BOMB?0:k===RAIN?4:k,sh*1.25);g.restore()}}})}}
+    fx=fx.filter(p=>(p.t-=dt)>0);fx.forEach(p=>{if(p.d){p.vx*=1-3.5*dt;p.vy*=1-3*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const q=p.t/p.t0;g.globalAlpha=Math.min(.75,q*.9);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.s*(1.7-q*.9),0,7);g.fill();return}p.vy+=420*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.k!=null){g.globalAlpha=Math.min(1,p.t);tile(p.k,p.x-cell/2,p.y-cell/2,cell,now)}else{g.globalAlpha=Math.min(1,p.t*2);g.fillStyle=p.c;g.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s)}});g.globalAlpha=1;
     txt=txt.filter(p=>(p.t-=dt)>0);g.textAlign="center";g.textBaseline="middle";g.lineJoin="round";txt.forEach(p=>{p.y-=26*dt;g.globalAlpha=Math.min(1,p.t*2);g.font=`700 ${p.big?28:20}px Fredoka,sans-serif`;const tw=g.measureText(p.s).width/2+6,tx=Math.max(tw,Math.min(W-tw,p.x));g.lineWidth=6;g.strokeStyle="#0b1030";g.strokeText(p.s,tx,p.y);g.fillStyle="#fff";g.fillText(p.s,tx,p.y)});g.globalAlpha=1;
     g.restore();graf=requestAnimationFrame(loop)};
   // ---------- start, pause, menu ----------
   const begin=m=>{mode=m;gd=diff;ac();[C,R]=m==="ramp"?[5,5]:diff?[10,18]:[8,14];G=Array.from({length:R},()=>Array(C).fill(-1));score=0;rows=0;level=1;hearts=[8,5,3][diff];clr=null;fx=[];txt=[];cur=null;next=[];bag=[];tiles=[];falls=[];held=[];lane=2;px=2;lastLane=2;spawnT=.3;sinceSp=0;mi=0;mb=0;mT=0;
-    $("#tbn").hidden=true;$("#tbp").hidden=false;$("#tbk").hidden=false;$("#tbk").querySelector("[data-k=t]").hidden=m==="ramp";paused=false;on=true;pills();size()};
+    $("#tbn").hidden=true;$("#tbp").hidden=false;$("#tbk").hidden=false;$("#tbk").querySelector("[data-k=t]").hidden=m==="ramp";$("#tbk").querySelector("[data-k=f]").hidden=m!=="ramp";fast=false;paused=false;on=true;pills();size()};
   const pvw=(m)=>m==="blocks"?`<svg viewBox="0 0 90 60"><g stroke="#0b1030" stroke-width="2"><path d="M35 4h14v14H35zM35 18h14v14H35zM49 18h14v14H49z" fill="#56b4e9"/><path d="M7 42h14v14H7zM21 42h14v14H21z" fill="#f0e442"/><path d="M35 42h14v14H35zM63 42h14v14H63z" fill="#e69f00"/></g></svg>`:`<svg viewBox="0 0 90 60"><path d="M32 3h26l20 38H12z" fill="rgba(255,255,255,.3)" stroke="#fff" stroke-width="2"/><path d="M39 3l-7 38M51 3l7 38" stroke="#fff" stroke-width="1.5"/><path d="M39 14h12l2 9H37z" fill="#f0e442" stroke="#0b1030" stroke-width="2"/><path d="M31 48h28v6H31z" fill="#fff"/><path d="M34 38h22v10H34z" fill="#56b4e9" stroke="#0b1030" stroke-width="2"/></svg>`;
   function menu(msg,canGo){const n=$("#tbn");n.hidden=false;$("#tbk").hidden=true;$("#tbp").hidden=true;
     n.innerHTML=`${msg?`<b class="tb-msg">${msg}</b>`:""}${canGo?`<button class="g-btn" data-a="go">▶ Continue</button>`:""}<div class="tb-cards">${[["blocks","Blocks"],["ramp","Ramp"]].map(([m,t])=>{const b=best("tb-"+m+"-"+diff);return`<button class="tb-card" data-m="${m}">${pvw(m)}<b>${t}</b><span>${b?"🏆 "+b:"▶ Play"}</span></button>`}).join("")}</div><div class="tb-diff">${DIFF.map((d,i)=>`<button data-d="${i}" class="${i===diff?"on":""}" aria-pressed="${i===diff}">${i===diff?"✓ ":""}${d}</button>`).join("")}</div>`;
     n.onclick=e=>{const b=e.target.closest("button");if(!b)return;buzz();if(b.dataset.d){diff=+b.dataset.d;store.set("tbDiff",diff);tick();menu(msg,canGo)}else if(b.dataset.m)begin(b.dataset.m);else{paused=false;n.hidden=true;$("#tbk").hidden=false;$("#tbp").hidden=false;pills()}}}
-  const pause=()=>{if(on&&!paused){paused=true;menu("Paused",true)}};
+  const pause=()=>{if(on&&!paused){paused=true;fast=false;menu("Paused",true)}};
   $("#tbz").onclick=()=>{buzz();pause()};$("#tbm").onclick=()=>{buzz();music=!music;store.set("tbMusic",music);mT=0;pills()};
   const act=k=>{if(!on||paused)return;if(mode==="ramp"){k==="l"?moveTo(lane-1):k==="r"?moveTo(lane+1):k==="d"&&dropR();return}if(clr)return;k==="l"?shift(-1):k==="r"?shift(1):k==="t"?turn():k==="d"?hard():soft()};
-  $("#tbk").querySelectorAll("button").forEach(b=>{let t1=0,t2=0;const k=b.dataset.k,stop=()=>{clearTimeout(t1);clearInterval(t2);b.classList.remove("on")};
-    b.addEventListener("pointerdown",e=>{e.preventDefault();stop();b.classList.add("on");buzz(6);act(k);if(k==="l"||k==="r")t1=later(()=>{t2=setInterval(()=>{if(!b.isConnected)return stop();act(k)},mode==="ramp"?150:65)},230)});
+  $("#tbk").querySelectorAll("button").forEach(b=>{let t1=0,t2=0;const k=b.dataset.k,stop=()=>{clearTimeout(t1);clearInterval(t2);b.classList.remove("on");if(k==="f")fast=false};
+    b.addEventListener("pointerdown",e=>{e.preventDefault();stop();b.classList.add("on");buzz(6);if(k==="f"){fast=on&&!paused;try{b.setPointerCapture(e.pointerId)}catch(_){}return}act(k);if(k==="l"||k==="r")t1=later(()=>{t2=setInterval(()=>{if(!b.isConnected)return stop();act(k)},mode==="ramp"?150:65)},230)});
     ["pointerup","pointercancel","pointerleave"].forEach(n=>b.addEventListener(n,stop));b.addEventListener("contextmenu",e=>e.preventDefault())});
   // on the board: drag to move, tap to turn (or drop, on the ramp), swipe down to drop
   let d=null;c.addEventListener("pointerdown",e=>{if(!on||paused)return;try{c.setPointerCapture(e.pointerId)}catch(_){}d={x:e.clientX,y:e.clientY,ax:e.clientX,ay:e.clientY,t:performance.now(),mv:false,id:pid}});
@@ -2510,12 +2499,12 @@ const TUMBLE={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style
     if(d.id===pid&&performance.now()-d.t>220&&dy>Math.abs(dx))while(e.clientY-d.ay>cell){d.ay+=cell;if(!soft())break}});
   c.addEventListener("pointerup",e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y,q=performance.now()-d.t,o=d;d=null;if(!o.mv){if(q<450)act(mode==="ramp"?"d":"t")}else if(q<320&&dy>45&&dy>Math.abs(dx)*1.4&&(mode==="ramp"||o.id===pid))act("d")});
   c.addEventListener("pointercancel",()=>d=null);
-  const key=e=>{if(!c.isConnected){document.removeEventListener("keydown",key);document.removeEventListener("visibilitychange",vis);return}const k={ArrowLeft:"l",ArrowRight:"r",ArrowUp:"t",ArrowDown:mode==="ramp"?"d":"s"," ":"d"}[e.key];if(k&&on&&!paused){e.preventDefault();if(e.repeat&&(k==="d"||k==="t"))return;act(k)}},vis=()=>{if(c.isConnected&&document.hidden)pause()};
-  document.addEventListener("keydown",key);document.addEventListener("visibilitychange",vis);
-  c.dbg={get s(){return{mode,on,paused,G,cur,next,held,tiles,lane,score,rows,level,hearts,clr,cell,x0,y0,R,C,TUNE}},landed,set next(v){next=v},set held(v){held=v},set rate(v){level=v}};
+  const key=e=>{if(!c.isConnected){document.removeEventListener("keydown",key);document.removeEventListener("keyup",kup);document.removeEventListener("visibilitychange",vis);return}const k={ArrowLeft:"l",ArrowRight:"r",ArrowUp:"t",ArrowDown:mode==="ramp"?"d":"s"," ":"d"}[e.key];if(k&&on&&!paused){e.preventDefault();if(mode==="ramp"&&k==="t"){fast=true;return}if(e.repeat&&(k==="d"||k==="t"))return;act(k)}},vis=()=>{if(c.isConnected&&document.hidden)pause()};
+  const kup=e=>{if(e.key==="ArrowUp")fast=false};document.addEventListener("keyup",kup);document.addEventListener("keydown",key);document.addEventListener("visibilitychange",vis);
+  c.dbg={get s(){return{mode,on,paused,G,cur,next,held,tiles,lane,score,rows,level,hearts,clr,cell,x0,y0,R,C,TUNE}},landed,set next(v){next=v},set held(v){held=v},set rate(v){level=v},get fx(){return fx},get fast(){return fast},setG(v){G=v}};
   menu();requestAnimationFrame(ts=>{size();last=ts/1000;graf=requestAnimationFrame(loop)})}};
 const RACE={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style="vertical-align:-.15em"><path d="M3 12l13 2-1 5-11-2z" fill="#ffc53d" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 18l4 5" stroke="#fff" stroke-width="3"/><path d="M8 29Q8 22 18 22H35Q45 23 45 30 42 37 27 37 9 37 8 29z" fill="#2443c9" stroke="#fff" stroke-width="1.8"/><path d="M32 23V13q11 1 12 12z" fill="#9fe8ff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><circle cx="16" cy="37" r="6" fill="#1d1a3a" stroke="#fff" stroke-width="2"/><circle cx="37" cy="37" r="6" fill="#1d1a3a" stroke="#fff" stroke-width="2"/></svg>`,img:"",title:"Race Your Transport",start(){gttl.textContent="Race!";gbody.className="g-body fullg";gbody.innerHTML='<iframe class="gchess" src="race.html" title="Race Your Transport" allow="autoplay"></iframe>';gbody.querySelector("iframe").addEventListener("load",frameSafe)}};
-const GAMES=[TUMBLE,RACE,SIMON,PIANO,MEMORY,WHO,TALL,FIRST,POP,CHESS,BRICKS,SHARK,PTERO,GALAXY,TTT];
+const GAMES=[TUMBLE,RACE,SIMON,PIANO,MEMORY,WHO,POP,CHESS,BRICKS,SHARK,PTERO,GALAXY,TTT];
 const GGRAD=["linear-gradient(135deg,#ffd877,#ff7a1a)","linear-gradient(135deg,#8fd3ff,#3a5cf0)","linear-gradient(135deg,#a7f3d0,#10a99b)","linear-gradient(135deg,#ffb3d6,#ff4f9a)","linear-gradient(135deg,#d4b8ff,#8b3ffc)"];
 // the parts of the screen covered by the Dynamic Island, clock and home bar
 gbox.insertAdjacentHTML("beforeend",'<div id="safep"></div>');
@@ -2659,7 +2648,7 @@ const installed=()=>{try{return navigator.standalone||matchMedia("(display-mode:
 const stepsHTML=()=>isIOS?`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Safari</b></span></li><li><span>Tap the <b>Share</b> button (square with an arrow ↑)</span></li><li><span>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b></span></li></ol>`
  :`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Chrome</b></span></li><li><span>Tap the <b>⋮</b> menu at the top right</span></li><li><span>Tap <b>Add to Home screen</b> or <b>Install app</b></span></li></ol>`;
 // updates: the app checks version.json when opened or brought back; a newer version shows what changed and reloads on tap
-const APPV="2026-12-22c",APPNOTES=["New game: Block Tumble! Pick Blocks to turn and drop falling shapes, or Ramp to catch tumbling tiles on your paddle.", "Fill a whole row to clear it. Bombs blow up the blocks around them, and a rainbow block clears its whole row."];
+const APPV="2026-12-22d",APPNOTES=["Block Tumble Ramp: 3 or more of one colour now pop up, across and diagonally. Hold the purple button to bring the tiles faster!", "Block Tumble Blocks: dropped pieces fall where you can see them, and kick up dust from high up. Plain colours, no more symbols."];
 function showUpd(notes,ready){if(gtOn)return;$("#upd-h").textContent=ready?"Update ready":"What's new";$("#upd-s").textContent=ready?"Tap Update now to load the latest plan.":"The app was just updated.";
   $("#upd-l").innerHTML=(notes||[]).map(n=>`<li>${esc(n)}</li>`).join("");$("#upd-ok").textContent=ready?"Update now":"Got it";$("#upd-ok").dataset.ready=ready?1:"";$("#upd").hidden=false}
 let updBusy=false;function checkUpd(){if(updBusy||location.protocol!=="https:"||!navigator.onLine)return;updBusy=true;

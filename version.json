@@ -1,7 +1,7 @@
 {
- "v": "2026-12-22c",
+ "v": "2026-12-22d",
  "notes": [
-  "New game: Block Tumble! Pick Blocks to turn and drop falling shapes, or Ramp to catch tumbling tiles on your paddle.",
-  "Fill a whole row to clear it. Bombs blow up the blocks around them, and a rainbow block clears its whole row."
+  "Block Tumble Ramp: 3 or more of one colour now pop up, across and diagonally. Hold the purple button to bring the tiles faster!",
+  "Block Tumble Blocks: dropped pieces fall where you can see them, and kick up dust from high up. Plain colours, no more symbols."
  ]
 }
