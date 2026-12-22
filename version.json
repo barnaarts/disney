@@ -1,7 +1,8 @@
 {
- "v": "2026-12-22f",
+ "v": "2026-12-22g",
  "notes": [
   "Games now opens on the list of all the games, so you pick what to play.",
-  "Block Tumble: the Blocks game has 8-bit music and sounds, like an old handheld game."
+  "Block Tumble: the Blocks game has 8-bit music and sounds, like an old handheld game.",
+  "Block Tumble Ramp: the fast button now speeds up only the tile in your paddle's lane."
  ]
 }

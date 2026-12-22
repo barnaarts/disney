@@ -2496,9 +2496,10 @@ const TUMBLE={ico:`<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style
   const stepRamp=dt=>{px+=(lane-px)*Math.min(1,dt*22);
     falls.forEach(f=>{f.v+=50*dt;f.y+=f.v*dt;if(f.y>=f.to){f.done=1}});
     const d=falls.filter(f=>f.done);if(d.length&&!clr){const f=d[0];falls=falls.filter(q=>q!==f);let r=R-1;while(r>=0&&G[r][f.x]>=0)r--;if(r>=0){if(r>1)dust([[r,f.x]],r*1.4);landed([[r,f.x,f.k]])}else held.length<5&&held.push(f.k)}
-    if(clr)return;if(fast)dt*=3.2; // the whole belt runs faster while the button is held
+    if(clr)return;
     spawnT-=dt;if(spawnT<=0){spawnT=gapR();let l;const reach=[2,3,4][gd];do l=rnd(5);while(Math.abs(l-lastLane)>reach);lastLane=l;const sp=special();tiles.push({k:sp>=0?sp:rnd(5),l,p:0,n:0})}
-    const v=speedR();tiles.forEach(t=>{t.p+=v*dt;const n=Math.floor(t.p);if(n>t.n){t.n=n;if(n<=N)snd(240+t.k*45,.035,"square",.022)}
+    const v=speedR(),rush=fast?tiles.reduce((m,t)=>t.l===lane&&(!m||t.p>m.p)?t:m,null):null; // holding the button speeds up only the front tile in the paddle's lane
+    tiles.forEach(t=>{t.p+=v*dt*(t===rush?3.2:1);const n=Math.floor(t.p);if(n>t.n){t.n=n;if(n<=N)snd(240+t.k*45,.035,"square",.022)}
       if(t.p>=N&&!t.gone){if(lane===t.l&&held.length<5){t.gone=1;held.push(t.k);snd(700,.07,"sine",.13);buzz(8)}else if(t.p>N+.55){t.gone=1;if(on)miss(t)}}});
     tiles=tiles.filter(t=>!t.gone)};
   const proj=(u,v,h)=>{const s=.42+.58*v;return[W/2+(u-2.5)*cell*s,beltY+beltH*v*(.55+.45*v)-h*cell*s*.9]};
@@ -2707,7 +2708,7 @@ const installed=()=>{try{return navigator.standalone||matchMedia("(display-mode:
 const stepsHTML=()=>isIOS?`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Safari</b></span></li><li><span>Tap the <b>Share</b> button (square with an arrow ↑)</span></li><li><span>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b></span></li></ol>`
  :`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Chrome</b></span></li><li><span>Tap the <b>⋮</b> menu at the top right</span></li><li><span>Tap <b>Add to Home screen</b> or <b>Install app</b></span></li></ol>`;
 // updates: the app checks version.json when opened or brought back; a newer version shows what changed and reloads on tap
-const APPV="2026-12-22f",APPNOTES=["Games now opens on the list of all the games, so you pick what to play.", "Block Tumble: the Blocks game has 8-bit music and sounds, like an old handheld game."];
+const APPV="2026-12-22g",APPNOTES=["Games now opens on the list of all the games, so you pick what to play.", "Block Tumble: the Blocks game has 8-bit music and sounds, like an old handheld game.", "Block Tumble Ramp: the fast button now speeds up only the tile in your paddle's lane."];
 function showUpd(notes,ready){if(gtOn)return;$("#upd-h").textContent=ready?"Update ready":"What's new";$("#upd-s").textContent=ready?"Tap Update now to load the latest plan.":"The app was just updated.";
   $("#upd-l").innerHTML=(notes||[]).map(n=>`<li>${esc(n)}</li>`).join("");$("#upd-ok").textContent=ready?"Update now":"Got it";$("#upd-ok").dataset.ready=ready?1:"";$("#upd").hidden=false}
 let updBusy=false;function checkUpd(){if(updBusy||location.protocol!=="https:"||!navigator.onLine)return;updBusy=true;
