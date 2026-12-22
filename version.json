@@ -1,8 +1,7 @@
 {
- "v": "2026-12-22a",
+ "v": "2026-12-22c",
  "notes": [
-  "Space knight: a new Force button pushes all the droids off the screen!",
-  "The knight's sword now swings wide from side to side, and the boss's fire wave stops before the walls so you can run away from it.",
-  "Race: fewer obstacles, and blue nitro bottles to grab. Press the nitro button to go super fast!"
+  "New game: Block Tumble! Pick Blocks to turn and drop falling shapes, or Ramp to catch tumbling tiles on your paddle.",
+  "Fill a whole row to clear it. Bombs blow up the blocks around them, and a rainbow block clears its whole row."
  ]
 }
