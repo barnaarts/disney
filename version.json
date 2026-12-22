@@ -1,8 +1,8 @@
 {
- "v": "2026-12-20a",
+ "v": "2026-12-22a",
  "notes": [
-  "Race: each world is now one big picture with its two tracks on it, and you can pause a race.",
-  "Game sounds come back after a call or after locking the phone.",
-  "Double tap doesn't zoom in anywhere any more."
+  "Space knight: a new Force button pushes all the droids off the screen!",
+  "The knight's sword now swings wide from side to side, and the boss's fire wave stops before the walls so you can run away from it.",
+  "Race: fewer obstacles, and blue nitro bottles to grab. Press the nitro button to go super fast!"
  ]
 }
