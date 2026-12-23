@@ -1,9 +1,11 @@
 {
- "v": "2026-12-23a",
+ "v": "2026-12-23b",
  "notes": [
   "Race: you now steer yourself. Swipe left or right anywhere on the screen. If you don't steer, you go straight off the road on the bends.",
-  "New jeeps and four dirt tracks, with an old handheld look, 8-bit music, lots of dirt jumps and lots of nitros.",
-  "New view: the eye button now also shows the whole track on one screen, in every race.",
+  "New jeeps and four dirt tracks in old console colours, seen at a slant, with 8-bit music, lots of dirt jumps and lots of nitros.",
+  "Jeeps have headlights in front and red lights behind, so you can tell which way they point.",
+  "If a track looks bigger sideways, the game asks you to turn your phone.",
+  "New view: the eye button also shows the whole track on one screen, in every race.",
   "The nitro button disappears when you have no nitros left.",
   "For two-phone races, update both phones first."
  ]
