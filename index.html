@@ -410,6 +410,7 @@ body.g-open{overflow:hidden;overscroll-behavior:none}
 .gpau b{font:700 clamp(44px,13vw,68px)/1 var(--fd);color:#ffd84a;text-shadow:0 4px 0 #1b2fa0}.gpau .g-btn{width:min(70%,280px);font-size:24px;padding:16px 20px}.gpau .gpq{background:#2443c9;color:#fff;border:3px solid #fff}
 /* big games use the whole screen: only an X stays on top. --sat/--sar/--sab/--sal keep buttons off the Dynamic Island and the home bar */
 #game.imm{background:var(--gtop,#070a24)}
+#game:has(#gpick:not([hidden])) #g-next{display:none}
 #game.imm .g-topbg,#game.imm #gsnow,#game.imm .g-t,#game.imm #g-pick,#game.imm #g-next{display:none}
 #game.imm .g-top{position:absolute;left:0;top:0;width:0;height:0;padding:0;z-index:5}
 #game.imm #g-x{position:absolute;left:calc(12px + var(--sal));top:calc(8px + var(--sat));width:50px;height:50px;border:3px solid #fff;background:rgba(10,16,60,.72);z-index:5}
@@ -2710,7 +2711,7 @@ const installed=()=>{try{return navigator.standalone||matchMedia("(display-mode:
 const stepsHTML=()=>isIOS?`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Safari</b></span></li><li><span>Tap the <b>Share</b> button (square with an arrow ↑)</span></li><li><span>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b></span></li></ol>`
  :`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Chrome</b></span></li><li><span>Tap the <b>⋮</b> menu at the top right</span></li><li><span>Tap <b>Add to Home screen</b> or <b>Install app</b></span></li></ol>`;
 // updates: the app checks version.json when opened or brought back; a newer version shows what changed and reloads on tap
-const APPV="2026-12-22h",APPNOTES=["Games now opens on the list of all the games, so you pick what to play.", "Block Tumble: the Blocks game has 8-bit music and sounds, like an old handheld game.", "Block Tumble Ramp: the fast button now speeds up only the tile in your paddle's lane.", "Block Tumble Ramp: new tile colours that are much easier to tell apart."];
+const APPV="2026-12-22i",APPNOTES=["Games now opens on the list of all the games, so you pick what to play. No more Next button on that list.", "Block Tumble: the Blocks game has 8-bit music and sounds, like an old handheld game.", "Block Tumble Ramp: the fast button now speeds up only the tile in your paddle's lane.", "Block Tumble Ramp: new tile colours that are much easier to tell apart."];
 function showUpd(notes,ready){if(gtOn)return;$("#upd-h").textContent=ready?"Update ready":"What's new";$("#upd-s").textContent=ready?"Tap Update now to load the latest plan.":"The app was just updated.";
   $("#upd-l").innerHTML=(notes||[]).map(n=>`<li>${esc(n)}</li>`).join("");$("#upd-ok").textContent=ready?"Update now":"Got it";$("#upd-ok").dataset.ready=ready?1:"";$("#upd").hidden=false}
 let updBusy=false;function checkUpd(){if(updBusy||location.protocol!=="https:"||!navigator.onLine)return;updBusy=true;
