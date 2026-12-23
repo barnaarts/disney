@@ -410,8 +410,7 @@ body.g-open{overflow:hidden;overscroll-behavior:none}
 .gpau b{font:700 clamp(44px,13vw,68px)/1 var(--fd);color:#ffd84a;text-shadow:0 4px 0 #1b2fa0}.gpau .g-btn{width:min(70%,280px);font-size:24px;padding:16px 20px}.gpau .gpq{background:#2443c9;color:#fff;border:3px solid #fff}
 /* big games use the whole screen: only an X stays on top. --sat/--sar/--sab/--sal keep buttons off the Dynamic Island and the home bar */
 #game.imm{background:var(--gtop,#070a24)}
-#game:has(#gpick:not([hidden])) #g-next{display:none}
-#game.imm .g-topbg,#game.imm #gsnow,#game.imm .g-t,#game.imm #g-pick,#game.imm #g-next{display:none}
+#game.imm .g-topbg,#game.imm #gsnow,#game.imm .g-t,#game.imm #g-pick{display:none}
 #game.imm .g-top{position:absolute;left:0;top:0;width:0;height:0;padding:0;z-index:5}
 #game.imm #g-x{position:absolute;left:calc(12px + var(--sal));top:calc(8px + var(--sat));width:50px;height:50px;border:3px solid #fff;background:rgba(10,16,60,.72);z-index:5}
 #game.imm .gpills{top:calc(14px + var(--sat));left:calc(72px + var(--sal));right:calc(10px + var(--sar));align-items:center}
@@ -595,7 +594,7 @@ body.g-open{overflow:hidden;overscroll-behavior:none}
 <div id="game" hidden>
   <div class="g-topbg"></div>
   <div class="gpau" id="gpau" role="dialog" aria-label="Paused" hidden><b>Paused</b><button class="g-btn" id="gp-go">▶ Resume</button><button class="g-btn gpq" id="gp-quit">Quit</button></div>
-  <div class="g-top"><button id="g-x" aria-label="Close games">✕</button><div class="g-t" id="g-title"></div><button id="g-pick" aria-label="Choose a game">🎮 Games</button><button id="g-next">Next ▸</button></div>
+  <div class="g-top"><button id="g-x" aria-label="Close games">✕</button><div class="g-t" id="g-title"></div><button id="g-pick" aria-label="Choose a game">🎮 Games</button></div>
   <div class="g-body" id="g-body"></div>
   <div class="gpick" id="gpick" hidden><div class="gpk-h f">Pick a game</div><div class="gpk" id="gpk"></div></div>
   <canvas id="gsnow" aria-hidden="true"></canvas>
@@ -1355,7 +1354,7 @@ $("#sres").addEventListener("click",e=>{const b=e.target.closest(".sr");if(!b)re
   store.set("view",view);store.set("day",day)});
 
 // ---------- games (double-tap the castle) ----------
-const gbox=$("#game"),gbody=$("#g-body"),gttl=$("#g-title");let gtimers=[],graf=0,gcur=null,gbag=[];
+const gbox=$("#game"),gbody=$("#g-body"),gttl=$("#g-title");let gtimers=[],graf=0,gcur=null;
 // the game clock: frames, times and delayed effects all wait while a game is paused
 let gpaused=false,gpAt=0,goff=0,gheld=null,gapi=null;const glate=new Map();
 const gnow=()=>(gpaused?gpAt:performance.now())-goff,gframe=f=>requestAnimationFrame(ts=>{if(gpaused){gheld=f;return}f(ts-goff)});
@@ -2578,7 +2577,6 @@ function gpicker(on){const p=$("#gpick");if(!on){p.hidden=true;return}gbox.style
   $("#gpk").innerHTML=GAMES.map((g,i)=>`<button data-gi="${i}" class="${g===gcur?"cur":""}"><span class="gi" style="--gg:${GGRAD[i%GGRAD.length]}">${g.ico}</span><b>${g.title}</b></button>`).join("");p.hidden=false;p.scrollTop=0}
 function gplay(g){gpicker(false);gclear();gcur=g;gbox.classList.toggle("imm",IMM.has(g));gbox.style.setProperty("--gtop",IMM.get(g)||"");gbox.classList.remove("gb");gbody.className="g-body";gttl.textContent=g.title;gbody.scrollTop=0;g.start();gbtn();
   requestAnimationFrame(()=>gbody.classList.toggle("scr",!gbody.classList.contains("fullg")&&gbody.scrollHeight>gbody.clientHeight+4))}
-function gnext(){if(!gbag.length){gbag=shuffle(GAMES);if(gbag[0]===gcur&&gbag.length>1)gbag.push(gbag.shift())}gplay(gbag.shift())}
 function fanfare(){const a=ac();if(!a)return;const t=a.currentTime+.02;[[392,0,.13],[392,.15,.13],[392,.3,.13],[523,.45,.4],[392,.9,.15],[523,1.07,.15]].forEach(([f,d,l])=>tone(f,l,"sawtooth",.06,t+d));
   [523,659,784,1047].forEach(f=>tone(f,.9,"triangle",.07,t+1.25))}
 let gtOn=false;
@@ -2605,7 +2603,6 @@ $("#gp-go").onclick=()=>{buzz();gresume()};
 $("#gp-quit").onclick=()=>{buzz();const q=gapi&&gapi.quit;if(!q){gexit();return}gresume();q()};
 $("#g-pick").onclick=()=>{buzz();if(!gcur&&!$("#gpick").hidden)return;gpicker($("#gpick").hidden)};
 $("#gpk").addEventListener("click",e=>{const b=e.target.closest("[data-gi]");if(!b)return;buzz();chime();gplay(GAMES[+b.dataset.gi])});
-$("#g-next").onclick=()=>{buzz();gnext()};
 
 // events
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;buzz();if(b.dataset.v==="rides")yeehaw();view=b.dataset.v;store.set("view",view);render();keepTop()});
@@ -2711,7 +2708,7 @@ const installed=()=>{try{return navigator.standalone||matchMedia("(display-mode:
 const stepsHTML=()=>isIOS?`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Safari</b></span></li><li><span>Tap the <b>Share</b> button (square with an arrow ↑)</span></li><li><span>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b></span></li></ol>`
  :`<ol class="steps"><li><span>Open <b>barnaarts.github.io/disney</b> in <b>Chrome</b></span></li><li><span>Tap the <b>⋮</b> menu at the top right</span></li><li><span>Tap <b>Add to Home screen</b> or <b>Install app</b></span></li></ol>`;
 // updates: the app checks version.json when opened or brought back; a newer version shows what changed and reloads on tap
-const APPV="2026-12-22i",APPNOTES=["Games now opens on the list of all the games, so you pick what to play. No more Next button on that list.", "Block Tumble: the Blocks game has 8-bit music and sounds, like an old handheld game.", "Block Tumble Ramp: the fast button now speeds up only the tile in your paddle's lane.", "Block Tumble Ramp: new tile colours that are much easier to tell apart."];
+const APPV="2026-12-22j",APPNOTES=["Games now opens on the list of all the games, so you pick what to play. The Next button is gone.", "Block Tumble: the Blocks game has 8-bit music and sounds, like an old handheld game.", "Block Tumble Ramp: the fast button now speeds up only the tile in your paddle's lane.", "Block Tumble Ramp: new tile colours that are much easier to tell apart."];
 function showUpd(notes,ready){if(gtOn)return;$("#upd-h").textContent=ready?"Update ready":"What's new";$("#upd-s").textContent=ready?"Tap Update now to load the latest plan.":"The app was just updated.";
   $("#upd-l").innerHTML=(notes||[]).map(n=>`<li>${esc(n)}</li>`).join("");$("#upd-ok").textContent=ready?"Update now":"Got it";$("#upd-ok").dataset.ready=ready?1:"";$("#upd").hidden=false}
 let updBusy=false;function checkUpd(){if(updBusy||location.protocol!=="https:"||!navigator.onLine)return;updBusy=true;
