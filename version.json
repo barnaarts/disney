@@ -1,9 +1,10 @@
 {
- "v": "2026-12-22j",
+ "v": "2026-12-23a",
  "notes": [
-  "Games now opens on the list of all the games, so you pick what to play. The Next button is gone.",
-  "Block Tumble: the Blocks game has 8-bit music and sounds, like an old handheld game.",
-  "Block Tumble Ramp: the fast button now speeds up only the tile in your paddle's lane.",
-  "Block Tumble Ramp: new tile colours that are much easier to tell apart."
+  "Race: you now steer yourself. Swipe left or right anywhere on the screen. If you don't steer, you go straight off the road on the bends.",
+  "New jeeps and four dirt tracks, with an old handheld look, 8-bit music, lots of dirt jumps and lots of nitros.",
+  "New view: the eye button now also shows the whole track on one screen, in every race.",
+  "The nitro button disappears when you have no nitros left.",
+  "For two-phone races, update both phones first."
  ]
 }
